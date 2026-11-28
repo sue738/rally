@@ -2204,6 +2204,18 @@ console.log('== jobs: what runs on a schedule ==');
     {
       // the selftest's board is its own: a home of made-up sessions, never yours (app/selftest.sh)
       const sh = fs.readFileSync(path.join(__dirname, '..', 'app', 'selftest.sh'), 'utf8');
+      {
+        // a scenario that is written but not in the list is one nobody runs: scripts/verify.sh picks from the list
+        const list = ((sh.match(/&& scenarios=\(([^)]*)\)/) || [])[1] || '').split(/\s+/).filter(Boolean);
+        const written = fs.readdirSync(path.join(__dirname, '..', 'app', 'selftest')).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3));
+        const unlisted = written.filter((n) => n !== 'soak' && !list.includes(n));   // soak: by hand, 40 minutes
+        const vsh = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'verify.sh'), 'utf8');
+        const named = [...new Set((vsh.match(/echo "[a-z0-9 ]+";;/g) || []).flatMap((m) => m.slice(6, -3).split(' ')))];
+        const unknown = named.filter((n) => !list.includes(n));
+        ok('★ selftest.sh: every page-script scenario that is written (app/selftest/*.js) is in the list a full run goes through, and every name scripts/verify.sh\'s rules give is in it — ' + JSON.stringify({ unlisted, unknown }),
+          list.length > 60 && written.length > 40 && named.length > 30 && !unlisted.length && !unknown.length
+          && /missing="\$missing \$n"/.test(vsh) && /\[ -z "\$missing" \] \|\| \{ echo [^\n]*exit 1; \}/.test(vsh));
+      }
       ok('★ selftest.sh: the app runs with HOME at the fixture home, the real claude only for persist on named sessions, a skip fails, a stray file fails',
         /homeenv=\(HOME="\$FH"\)/.test(sh) && /env \$\{homeenv\[@\]\+"\$\{homeenv\[@\]\}"\}/.test(sh)
         && /\[ "\$\*" != "persist" \]/.test(sh) && /SELFTEST_ALLOW_SKIP/.test(sh) && /-name '\*selftest\*' -newer/.test(sh)

@@ -13,13 +13,19 @@ try{
   const userTurn=[...document.querySelectorAll('#mhist .turn.user')].find(x=>x.querySelector('.fbtn'));
   out.hasButton=!!userTurn;
   expect('your messages carry ↪',!!userTurn);
-  // the target is found by typing its title; Enter passes it on
+  // the target is found by typing its title, ↓ walks to its row, Enter passes it on. Other sessions can match the same
+  // letters (the search is a loose one, over the last message too) — the fixture's, and whatever the scenarios before
+  // this one left on the board in a full run — so the row is walked to, not taken to be the first
   try{localStorage.setItem('fwdnote','1')}catch(e){}
   if(userTurn)userTurn.querySelector('.fbtn').click();else fwdStart(from.agent+':'+from.id,{text:'テスト用の文'});
   await sleep(150);
   const el=$('#fwd');expect('the list opens',!!el);
-  const q=el&&el.querySelector('.fwq');if(q){q.value=String(to.title||'').slice(0,6);q.dispatchEvent(new Event('input'))}
+  const q=el&&el.querySelector('.fwq');if(q){q.value=String(to.title||short(to.project)||'');q.dispatchEvent(new Event('input'))}
   await sleep(100);
+  const row=q?fwdTargets(live.cards,from.agent+':'+from.id,q.value).findIndex(c=>c.agent===to.agent&&c.id===to.id):-1;out.row=row;
+  expect('typing its title finds it in the list',row>=0);
+  for(let k=0;k<row;k++)q.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
+  await sleep(50);
   out.first=el&&el.querySelector('.fwr.on b')&&el.querySelector('.fwr.on b').textContent;
   q&&q.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));await sleep(300);
   out.sent=sent.map(m=>({to:m.session.slice(0,8),text:String(m.text).slice(0,30)}));

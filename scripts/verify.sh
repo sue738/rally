@@ -71,6 +71,7 @@ js_scenarios() {
 for_file() {
   case "$1" in
     app/Sources/*|app/selftest.sh|app/build.sh|app/Package.swift|app/Info.plist|package.json|bin/*|lib/names.js|lib/paths.js) echo FULL;;
+    app/selftest/soak.js) echo NONE;;                      # run by hand (./selftest.sh soak), not in the list
     app/selftest/*.js)   basename "$1" .js;;
     app/*|test/*|docs/*|README.md|LICENSE|scripts/*|design/*|Casks/*) echo NONE;;
     lib/ui/css/*.css)    css_scenarios "$1";;
@@ -105,7 +106,9 @@ added=$( { git diff --name-only --diff-filter=A "${since:-HEAD}"; git ls-files -
 rename_check=0
 { [ "$full" = 1 ] || [ -n "$added" ] || printf '%s\n' "$changed" | grep -qE '^(scripts/rename.py|lib/names.js|test/rename-check.js)$'; } && rename_check=1
 
-scen=(); for n in $(printf '%s\n' $need | sort -u); do printf '%s\n' "$known" | grep -qx "$n" && scen+=("$n"); done
+# a name a rule gives that the list does not have would be a scenario nobody runs: said, not dropped
+scen=(); missing=""; for n in $(printf '%s\n' $need | sort -u); do if printf '%s\n' "$known" | grep -qx "$n"; then scen+=("$n"); else missing="$missing $n"; fi; done
+[ -z "$missing" ] || { echo "E2E scenario(s) a rule in this script names, but app/selftest.sh's list does not have:$missing"; exit 1; }
 all=$(printf '%s\n' "$known" | grep -c .)
 if [ "$full" = 1 ]; then n=$all; else n=${#scen[@]}; fi
 unit=100; [ "$rename_check" = 1 ] && unit=200
