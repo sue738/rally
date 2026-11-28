@@ -743,7 +743,8 @@ extension AppDelegate {
                 let env = ProcessInfo.processInfo.environment
                 let stEnv: [String: String] = ["phase": Env.get("SELFTEST_PHASE") ?? "", "session": Env.get("SELFTEST_SESSION") ?? "",
                                                "session2": Env.get("SELFTEST_SESSION2") ?? "", "real": env["SELFTEST_REAL_CLAUDE"] ?? "",
-                                               "phases": Env.get("SELFTEST_PHASES") ?? "", "minutes": Env.get("SELFTEST_MINUTES") ?? ""]
+                                               "phases": Env.get("SELFTEST_PHASES") ?? "", "minutes": Env.get("SELFTEST_MINUTES") ?? "",
+                                               "cwd": Env.get("SELFTEST_CWD") ?? ""]
                 let stJson = (try? JSONSerialization.data(withJSONObject: stEnv)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
                 let r = await js(wait + "const ST_ENV=" + stJson + ";\n" + code)
                 report["notified"] = notified

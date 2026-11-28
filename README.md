@@ -111,6 +111,9 @@ a bill (`$?` when a model has no known rate; none for Codex).
   A chip in the send row changes that:
   - **Send after this work**: the message is held until the
     session is next idle, one per idle turn, in order. ⌥⏎ flips it for one send.
+  - **Later**: the next message is held until a time you pick (in 10 minutes … 2 hours, or a time of day)
+    and goes then as an ordinary message. Rally has to be open: one whose time came while it was closed
+    goes when it is next open.
   - ⌘C (with nothing selected) takes back what you just sent.
   - A message starting with `!` runs in the session's bash mode, and a `! command` the agent suggests in its
     answer carries **▶ Run**: one click types it into the session's terminal (opened or resumed in the panel if need be),
@@ -131,6 +134,10 @@ a bill (`$?` when a model has no known rate; none for Codex).
   allowed to drive Chrome (`--chrome`). Files and pasted images can go with the message (a copy is
   put in the session folder's own `.rally/`, where the agent can read it without asking).
   A start the CLI turns down is shown as an error with the CLI's own words, not as started.
+  **Later**, among the options, holds the start until a time you pick. Held starts are listed above the
+  lanes until then, where one can be started now or cancelled (its words go back to ＋ New's box); one
+  the CLI turned down at its time stays there with the CLI's words and is not tried again by itself.
+  Rally has to be open at that time: one whose time came while it was closed starts when it is next open.
 - **Follow subagents.** Subagents are nested under their parent: running ones, then the
   finished ones as its results. Click one to read its conversation.
 - **Review what a session changed** (D): every file it wrote or edited, with git's diff.

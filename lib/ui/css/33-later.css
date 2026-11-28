@@ -7,3 +7,21 @@ body.light .latermenu .laterinput{color-scheme:light}
 .latermenu .laterhm .laterset{display:inline-flex;flex-direction:row;padding:3px 8px;border:1px solid var(--line);border-radius:6px;white-space:nowrap}
 .hist .turn.held.later .who .peer.wf.later{color:var(--warn)}
 .hist .turn.user.held.later{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+/* 新規 の あとで: the strip of held starts above the lanes (25-startlater.js), and the 新規 screen's word that one is held */
+#starts{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px 10px;border:1px dashed color-mix(in srgb,var(--info) 45%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--info) 5%,transparent);font-size:var(--fs-small)}
+#starts[hidden]{display:none}
+#starts .sthead{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;color:var(--fg)}
+#starts .sthead .n{color:var(--dim);font-size:var(--fs-meta)}
+#starts .sthint{margin-left:auto;font-size:var(--fs-meta)}
+#starts .strow{display:flex;flex-direction:column;gap:2px;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+#starts .strow.bad{border-color:color-mix(in srgb,var(--bad) 55%,var(--line))}
+#starts .stline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+#starts .stwhen{font-weight:600;color:var(--info);font-variant-numeric:tabular-nums;white-space:nowrap}
+#starts .strow.bad .stwhen{color:var(--bad)}
+#starts .stwho{flex:1 1 6em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
+#starts .stacts{display:flex;gap:6px;margin-left:auto}
+#starts .stacts button.mini{padding:2px 10px;font-size:var(--fs-meta)}
+#starts .sttext{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg)}
+#starts .sterr{color:var(--bad);font-size:var(--fs-meta);line-height:1.5;overflow-wrap:anywhere}
+#starts .stsaid{color:var(--dim);font-size:var(--fs-meta)}
+.nsstate.held{border-color:color-mix(in srgb,var(--info) 45%,var(--line));background:color-mix(in srgb,var(--info) 8%,var(--card))}

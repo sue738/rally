@@ -91,7 +91,7 @@ function runPage(saved = {}) {
   };
   const names = Object.keys(scope);
   // `return` the page's own functions so they can be called from here.
-  const body = src + '\n;return {ptyInputBox, ptyInputHas, mdRender, bangCmd, bangMark, sentEchoes, echoRestore, yourOrderSet, effortDefault, yourSorted: () => yourSort(live.cards), laneLocalSet, live: () => live, dlgParse, dlgSeen, askHtml, ptyFixKind, toggleNew, syncPanelBtns, openFirstPanel: () => { openedFirst = false; openFirst(); }, histReconcile, thinkState, palItems, unreadReplies, unreadChip, seenBaseline, awayGroups, awayLine, fwdTargets, seenMapRef: () => seenMap, seenARef: () => seenA, echoTyped, unreadFromOf, isUnread, unreadShown, markSeen, unreadCount, unreadAllRead, seenBase: () => seenBase, histAsk, histPut, histCache, histTouch, clock, matchQuery, searchSuggest, flash, copyId, wfHeldOf, wfLocal, wfSend, wfBusy, wfTypeCodexHeld, wfClaimed, moreChips, etaLabel, etaChip, etaSettle, etaTaskChip, prHtml, hist: document.querySelector(\'#mhist\'), body: () => document.querySelector(\'#mbody\'), openDetail, openNew, openPendingAll, pendCounts, wipStart, jobsHtml, whenNext, renderHistory, applyState, render, reasonJa, applyTheme, pendLine, echoSent, sentEchoes, historyHtml, cardSig, thinkState, resumeCell, fuzzy, openPalette, closePalette, arrivals, stuckText, kidsPlan, mdRender, diffRender, diffLines, reviewMessage, openChanges, notesOf, sendNotes, noteHere, renderChangesFor: (j) => window.__kanban.changes(j), linkify, askHtml, qAnswers, qPick, permAnswer, modelVer, famVersions, autoHue, topicKey, parseQuery, matchQuery, flipDeltas, prArrived, prNumOf, qerrText, notifyBar, PAL_ACTIONS, clicks: document.clicks, prMergeable, prFinish, prFinished, prDone, wtHtml, wtNote, wtPost, pendAct, dispatch, pendingToasts, dispatched: (r) => window.__kanban.dispatched(r), startPaneCmd, newState: () => newRun, pendingNewOf: () => pendingNew, panel: () => panelKey, togglePanel, closeDetail, sel: () => sel, setSel: (k) => { sel = k; }, openFor: () => openFor, boardView: () => boardView, setView, VIEWS, cshow, setCardShow, CARD_FIELDS, CHIP_FIELDS, chipOrder, setCardOrder, orderedChips, cardShowOpen, ptys, ptyEnded, kanban: window.__kanban, sentEchoes, panelView: () => panelView, panelPrefSet, ptyUnpark, setFn: (n, f) => { eval(n + \' = f\'); }, bgNote, bgPopOpen, bgStopTasks, bgPopRefresh, win: window, mountPanelTerm, takeoverWhy, KM_DEFS, KM_GROUPS, KM_PRESETS, kmCanon, kmAct, kmBad, kmSet, kmReset, kmResetAll, kmPreset, kmPresetNow, kmLoad, kmParse, kmKey, kmL, kmLabel, kmText, kmOver: () => kmOver, SHORTCUTS, drawHelp, openKeys, keyDraw, kmCapKey, keyCap: () => keyCap, setKeyCap: (v) => { keyCap = v; }, openViewer, viewEdit, viewSave, viewEditable, viewerNow: () => viewer};';
+  const body = src + '\n;return {ptyInputBox, ptyInputHas, mdRender, bangCmd, bangMark, sentEchoes, echoRestore, yourOrderSet, effortDefault, yourSorted: () => yourSort(live.cards), laneLocalSet, live: () => live, dlgParse, dlgSeen, askHtml, ptyFixKind, toggleNew, syncPanelBtns, openFirstPanel: () => { openedFirst = false; openFirst(); }, histReconcile, thinkState, palItems, unreadReplies, unreadChip, seenBaseline, awayGroups, awayLine, fwdTargets, seenMapRef: () => seenMap, seenARef: () => seenA, echoTyped, unreadFromOf, isUnread, unreadShown, markSeen, unreadCount, unreadAllRead, seenBase: () => seenBase, histAsk, histPut, histCache, histTouch, clock, matchQuery, searchSuggest, flash, copyId, wfHeldOf, wfLocal, wfSend, wfBusy, wfTypeCodexHeld, wfClaimed, moreChips, etaLabel, etaChip, etaSettle, etaTaskChip, prHtml, hist: document.querySelector(\'#mhist\'), body: () => document.querySelector(\'#mbody\'), openDetail, openNew, openPendingAll, pendCounts, wipStart, jobsHtml, whenNext, renderHistory, applyState, render, reasonJa, applyTheme, pendLine, echoSent, sentEchoes, historyHtml, cardSig, thinkState, resumeCell, fuzzy, openPalette, closePalette, arrivals, stuckText, kidsPlan, mdRender, diffRender, diffLines, reviewMessage, openChanges, notesOf, sendNotes, noteHere, renderChangesFor: (j) => window.__kanban.changes(j), linkify, askHtml, qAnswers, qPick, permAnswer, modelVer, famVersions, autoHue, topicKey, parseQuery, matchQuery, flipDeltas, prArrived, prNumOf, qerrText, notifyBar, PAL_ACTIONS, clicks: document.clicks, prMergeable, prFinish, prFinished, prDone, wtHtml, wtNote, wtPost, pendAct, dispatch, pendingToasts, dispatched: (r) => window.__kanban.dispatched(r), startPaneCmd, newState: () => newRun, pendingNewOf: () => pendingNew, panel: () => panelKey, togglePanel, closeDetail, sel: () => sel, setSel: (k) => { sel = k; }, openFor: () => openFor, boardView: () => boardView, setView, VIEWS, cshow, setCardShow, CARD_FIELDS, CHIP_FIELDS, chipOrder, setCardOrder, orderedChips, cardShowOpen, ptys, ptyEnded, kanban: window.__kanban, sentEchoes, panelView: () => panelView, panelPrefSet, ptyUnpark, setFn: (n, f) => { eval(n + \' = f\'); }, bgNote, bgPopOpen, bgStopTasks, bgPopRefresh, win: window, mountPanelTerm, takeoverWhy, KM_DEFS, KM_GROUPS, KM_PRESETS, kmCanon, kmAct, kmBad, kmSet, kmReset, kmResetAll, kmPreset, kmPresetNow, kmLoad, kmParse, kmKey, kmL, kmLabel, kmText, kmOver: () => kmOver, SHORTCUTS, drawHelp, openKeys, keyDraw, kmCapKey, keyCap: () => keyCap, setKeyCap: (v) => { keyCap = v; }, openViewer, viewEdit, viewSave, viewEditable, viewerNow: () => viewer, startsDraw, startsRowHtml, startsDraft, startsAnswered, startsNotices, laterChip, laterSet, laterOf, laterAt, NEW_LATER, newLaterSync, provisionalCard, detailMetaHtml, draftGet, draftSet};';
   const fn = new Function(...names, body);
   // a key press as the board's own listeners get it, in the order they were added
   const key = (k) => {
@@ -2031,6 +2031,89 @@ try {
     /pendingRuns\.set\(token,\{[^}]*mode:m\.mode\|\|'',effort:m\.effort\|\|'',chrome:!!m\.chrome,attachments:\(m\.attachments\|\|\[\]\)\.filter\(Boolean\),fork:m\.fork\|\|''\}\)/.test(src)
     && /post\(\{type:'startterm',dir:req\.dir,text:req\.text,model:req\.model\|\|'',worktree:!!req\.worktree,mode:req\.mode\|\|'',effort:req\.effort\|\|'',chrome:!!req\.chrome,attachments:req\.attachments\|\|\[\]\}\)/.test(src));
 } catch (e) { ok('start in a terminal — ' + e.stack.split('\n').slice(0, 3).join(' | '), false); }
+console.log('== 新規 の あとで: a start held for a time ==');
+try {
+  // the menu on the 新規 screen, and a start that is held instead of made
+  const page = runPage();
+  const $ = (q) => page.document.querySelector(q);
+  const base = { cards: [], agents: [], hours: 24, collisions: [], home: '/Users/me', trusted: ['/Users/me/work'] };
+  page.applyState({ ...base });
+  const runs = () => page.fetched.filter((x) => x[0] === 'api/run').map((x) => JSON.parse(x[1].body));
+  const enter = () => $('#ntext').onkeydown({ key: 'Enter', shiftKey: false, isComposing: false, keyCode: 13, preventDefault() {} });
+  const chip = page.laterChip(page.NEW_LATER, true), replyChip = page.laterChip({ agent: 'claude', id: 'abc' });
+  page.openNew();
+  ok('★ start later: the 新規 screen has the あとで menu among its options, in a start\'s words (この時刻に開始) — the reply box keeps its own (この時刻に送る)',
+    /class="nsw"/.test(page.body().innerHTML) && page.body().innerHTML.includes(chip) && /data-start="1"/.test(chip) && /この時刻に開始/.test(chip) && !/この時刻に送る/.test(chip) && /laterbtn toggle nstog/.test(chip)
+    && /この時刻に送る/.test(replyChip) && !/data-start/.test(replyChip) && /laterbtn toggle tflag/.test(replyChip));
+  page.newLaterSync({ mins: 10 });
+  const keysOn = $('#mbody .nskeys').textContent, titleOn = $('#mbody .nsgo').title;
+  page.newLaterSync(null);
+  ok('★ start later: with a time picked the compose box says Enter holds the start (⏎ 予約), and says ⏎ 開始 again without one',
+    keysOn === '⏎ 予約 · ⇧⏎ 改行' && /予約/.test(titleOn) && $('#mbody .nskeys').textContent === '⏎ 開始 · ⇧⏎ 改行' && $('#mbody .nsgo').title === '開始 (⏎)');
+  page.laterSet(page.body(), page.NEW_LATER, { mins: 30 });
+  const t0 = Date.now();
+  $('#ndir').value = '/tmp/p'; $('#ntext').value = 'later please'; enter();
+  const sent = runs().pop();
+  ok('★ start later: Enter with a time picked asks for the start to be held until then (sendAt), with the same request as a start now, and the screen says it is being held, not started',
+    !!sent && sent.text === 'later please' && sent.dir === '/tmp/p' && sent.agent === 'claude' && sent.sendAt >= t0 + 30 * 60000 && sent.sendAt <= Date.now() + 30 * 60000
+    && page.newState().phase === 'starting' && /の開始を予約しています/.test($('#nstate').innerHTML) && !/起動中/.test($('#nstate').innerHTML));
+  page.dispatched({ token: [...page.pendingToasts.keys()].pop(), ok: true, queued: true, why: 'scheduled', sendAt: sent.sendAt, key: 'k1' });
+  ok('★ start later: held, the screen says when it will start and that Rally has to be open — it does not say 起動しました, nor wait for a card — and the pick is used up (the next start is an ordinary one)',
+    page.newState().phase === 'held' && page.newState().key === 'k1' && new RegExp(page.clock(sent.sendAt).replace(/[/]/g, '\\/') + ' の開始を予約しました').test($('#nstate').innerHTML) && /Rally を開いている間に始めます/.test($('#nstate').innerHTML)
+    && !/起動しました/.test($('#nstate').innerHTML) && page.laterOf(page.NEW_LATER) === null && page.pendingNewOf() === null);
+  $('#ntext').value = 'and one now'; enter();
+  ok('★ start later: the next start from the screen, with no time picked, carries none', runs().length === 2 && runs()[1].text === 'and one now' && !('sendAt' in runs()[1]));
+} catch (e) { ok('start later (新規) — ' + e.stack.split('\n').slice(0, 3).join(' | '), false); }
+try {
+  // the strip above the lanes
+  const page = runPage();
+  const $ = (q) => page.document.querySelector(q);
+  const base = { cards: [], agents: [], hours: 24, collisions: [], home: '/Users/me', trusted: ['/Users/me/work'] };
+  const now = Date.now();
+  const one = { key: 'k1', agent: 'claude', text: 'first line <b>\nsecond line', dir: '/Users/me/work/proj', model: 'sonnet', effort: 'high', mode: 'plan', chrome: false, worktree: true, attachments: ['/a/b.png'], sendAt: now + 3600000, at: now };
+  const bad = { key: 'k2', agent: 'codex', text: 'broke', dir: '/Users/me/work', model: '', effort: '', mode: '', chrome: false, worktree: false, attachments: [], sendAt: now - 60000, at: now - 120000, error: 'codex が起動しませんでした: no' };
+  const box = $('#starts');
+  page.applyState({ ...base });
+  const none = box.hidden === true;
+  page.applyState({ ...base, starts: [one, bad] });
+  const h = box.innerHTML;
+  ok('★ start later: the starts that are held are listed above the lanes — when, which agent, where, the first line of the ask — each with 今すぐ開始 and 取り消す; nothing is shown when none is held',
+    none && box.hidden === false && /予約した起動/.test(h) && h.includes(page.clock(one.sendAt)) && /claude · proj/.test(h) && /<div class="sttext" title="[^"]*">first line &lt;b&gt;<\/div>/.test(h)
+    && /今すぐ開始/.test(h) && /取り消す/.test(h) && /sonnet · high · plan · worktree/.test(h));
+  ok('★ start later: one that did not start stays in the list, marked, with the CLI\'s own words and もう一度開始 — it is not gone, and not tried again without a person',
+    /class="strow bad" data-key="k2"/.test(h) && /codex が起動しませんでした: no/.test(h) && /もう一度開始/.test(h) && /✗ /.test(h));
+  const going = page.startsRowHtml({ ...one, going: true }, now);
+  ok('★ start later: one a refresh is starting this moment says so, and its buttons are not to be pressed', /起動中…/.test(going) && (going.match(/disabled/g) || []).length === 2);
+  // the row's buttons: the stub document has no rows, so one is handed to the draw
+  const nb = {}, cb = {};
+  box.querySelectorAll = () => [{ dataset: { key: 'k1' }, querySelector: (s) => (s === '.stnow' ? nb : cb) }];
+  page.applyState({ ...base, starts: [one, bad] });
+  const posts = () => page.fetched.filter((x) => x[0] === 'api/starts').map((x) => JSON.parse(x[1].body));
+  nb.onclick();
+  const p1 = posts().pop();
+  cb.onclick();
+  const p2 = posts().pop(), back = page.draftGet('new');
+  ok('★ start later: 今すぐ開始 and 取り消す name the start by its key; taken back, what it was asked with — the words, the files, the folder and the options — is put back in 新規\'s empty box, so nothing typed is lost',
+    !!p1 && p1.type === 'starts' && p1.now === true && p1.key === 'k1' && !!p2 && p2.cancel === true && p2.key === 'k1'
+    && !!back && back.t === one.text && JSON.stringify(back.files) === '["/a/b.png"]' && back.o.dir === one.dir && back.o.agent === 'claude' && back.o.model === 'sonnet' && back.o.effort === 'high' && back.o.mode === 'plan' && back.o.wt === true
+    && /依頼文は「新規」に戻してあります/.test(box.innerHTML));
+  box.querySelectorAll = () => [];
+  page.draftSet('new', { t: 'something I was writing' });
+  box.querySelectorAll = () => [{ dataset: { key: 'k2' }, querySelector: (s) => (s === '.stnow' ? nb : cb) }];
+  page.applyState({ ...base, starts: [one, bad] });
+  cb.onclick();
+  ok('★ start later: words already waiting in 新規\'s box are not written over by a start that is taken back', page.draftGet('new').t === 'something I was writing' && /起動の予約を取り消しました/.test(box.innerHTML) && !/戻してあります/.test(box.innerHTML));
+  box.querySelectorAll = () => [];
+  page.applyState({ ...base, starts: [] });
+  ok('★ start later: the list goes when nothing is held any more (its last word stays a moment, then goes with it)', /stsaid/.test(box.innerHTML) && !/strow/.test(box.innerHTML));
+  const n1 = page.startsNotices([{ ...bad, key: 'k9', failedAt: now - 1000 }], now), n2 = page.startsNotices([{ ...bad, key: 'k9', failedAt: now - 1000 }], now);
+  const n3 = page.startsNotices([{ ...bad, key: 'k8', failedAt: now - 3600000 }], now), n4 = page.startsNotices([{ ...one, key: 'k7' }], now);
+  ok('★ start later: a held start that did not start is said in a notification, once (it was set for later because nobody would be looking) — not again on each refresh, not for one that failed long before the board was opened onto it, not for one still waiting',
+    n1.length === 1 && n1[0].type === 'notify' && /予約した起動が始まりませんでした · codex/.test(n1[0].title) && /^broke — codex が起動しませんでした: no/.test(n1[0].body) && n2.length === 0 && n3.length === 0 && n4.length === 0);
+  // a session that has just started: its stand-in card until the board reads the real one
+  const pc = page.provisionalCard('claude', '1a2b3c4d', '', { dir: '/Users/me/work/proj', text: 'go' });
+  ok('★ new: the stand-in card of a session that has just started says 0秒前, not NaN日前 (it had no idle time at all)', pc.idleS === 0 && !/NaN/.test(page.detailMetaHtml(pc, true)) && /0秒前/.test(page.detailMetaHtml(pc, true)));
+} catch (e) { ok('start later (strip) — ' + e.stack.split('\n').slice(0, 3).join(' | '), false); }
 console.log(`\n${pass} passed, ${fail} failed`);
 if (require.main === module) process.exit(fail ? 1 : 0);
 module.exports = { pass, fail };

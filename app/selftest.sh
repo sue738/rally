@@ -35,7 +35,7 @@ if [ -n "${SELFTEST_REAL_CLAUDE:-}" ]; then
     echo "SELFTEST_REAL_CLAUDE=1 needs RALLY_SELFTEST_SESSION and RALLY_SELFTEST_SESSION2 (scratch sessions made for it)"; exit 2
   fi
 fi
-scenarios=("$@"); [ ${#scenarios[@]} -eq 0 ] && scenarios=(view zoom worker new send detail review resize finish wip term pty attach keys kbd notify termsize split close views panelterm ptycache shellenv termcmd askwire askq reply attwait camera homesend bang bangrun bangwait model yaynew grips askpop cardstep qmark onerow shifttype termime ptyglyph typekeys keysteal uismall listdock termui panelstat pendpage jobspage panelacts whenfree drafts histscroll takeover termblack persist keybind rename controls codexterm inputbox covered agynew layout)
+scenarios=("$@"); [ ${#scenarios[@]} -eq 0 ] && scenarios=(view zoom worker new send detail review resize finish wip term pty attach keys kbd notify termsize split close views panelterm ptycache shellenv termcmd askwire askq reply attwait camera homesend bang bangrun bangwait model yaynew grips askpop cardstep qmark onerow shifttype termime ptyglyph typekeys keysteal uismall listdock termui panelstat pendpage jobspage panelacts whenfree drafts histscroll takeover termblack persist keybind rename controls codexterm inputbox covered agynew later startlater layout)
 SCRATCH="$(mktemp -d)"
 # the scratch holds a copy of the app: removed however the run ends
 trap 'rm -rf "$SCRATCH"' EXIT
@@ -197,8 +197,9 @@ PY
     "$FAKE" interactive-stub & tkpid=$!
     printf '[{"id":"%s","sessionId":"%s","pid":%s,"kind":"background","status":"idle","cwd":"%s","startedAt":%s000}]\n' "$(printf %s "$tsid" | cut -c1-8)" "$tsid" "$tkpid" "$FH/work/beta" "$(date +%s)" > "$FAKE_AGENTS"
   fi
-  # new: a claude home of its own, with one earlier session (an empty one is not rescanned for 10 min)
-  cfg=(); if [ "$run" = "new" ]; then
+  # new, startlater: a claude home of its own, with one earlier session (an empty one is not rescanned for 10 min) —
+  # the fake claude writes the transcript of the session it starts there, so its card comes onto the board
+  cfg=(); if [ "$run" = "new" ] || [ "$sc" = "startlater" ]; then
     old="$SCRATCH/claude-$sc/projects/-selftest-earlier"; mkdir -p "$old"
     python3 -c 'import json,sys,time,uuid; t=time.strftime("%Y-%m-%dT%H:%M:%S.000Z",time.gmtime(time.time()-3600)); u=str(uuid.uuid4()); print(json.dumps({"type":"user","message":{"role":"user","content":"selftest: an earlier session"},"uuid":u,"timestamp":t,"userType":"external","entrypoint":"cli","cwd":sys.argv[1],"sessionId":u,"isSidechain":False,"parentUuid":None}))' "$SCRATCH" > "$old/earlier.jsonl"
     cfg=(CLAUDE_CONFIG_DIR="$SCRATCH/claude-$sc")
@@ -222,7 +223,7 @@ PY
   RALLY_RUNS="$SCRATCH/runs-$sc" RALLY_BIN_CLAUDE="$BINC" RALLY_BIN_CODEX="$BINX" RALLY_BIN_ANTIGRAVITY="$BINX" \
   RALLY_TITLES="$SCRATCH/titles.json" RALLY_SCAN_CACHE="$SCRATCH/scan-cache.json" RALLY_NO_ENRICH=1 \
   RALLY_ATTACHMENTS="$SCRATCH/attachments-$sc" RALLY_DONE="$SCRATCH/done-$sc.json" RALLY_WIP="$SCRATCH/wip-$sc.json" RALLY_WIP_OUT="$SCRATCH/wip-$sc" \
-  RALLY_QUEUE="$SCRATCH/queue-$sc.json" RALLY_LABELS="$SCRATCH/labels-$sc.json" \
+  RALLY_QUEUE="$SCRATCH/queue-$sc.json" RALLY_STARTS="$SCRATCH/starts-$sc.json" RALLY_LABELS="$SCRATCH/labels-$sc.json" \
   RALLY_HOME="$SCRATCH/home" RALLY_INDEX="$SCRATCH/session-index.json" RALLY_IMG="$SCRATCH/img" \
   RALLY_LAST_CACHE="$SCRATCH/last-cache.json" \
   RALLY_MADE_CACHE="$SCRATCH/made-cache.json" RALLY_FORKS="$SCRATCH/forks-$sc.json" \
@@ -261,7 +262,7 @@ EOF
   tkleft=; if [ -n "$tkpid" ]; then kill -0 "$tkpid" 2>/dev/null && tkleft=1; kill "$tkpid" 2>/dev/null; wait "$tkpid" 2>/dev/null; sleep 0.5; kill "$tkwatch" 2>/dev/null; wait "$tkwatch" 2>/dev/null; fi
   export TKLEFT="$tkleft" RENAME_FH="$FH" RENAME_APP="$APP" RENAME_NEW="$NEWN" RENAME_OLD="$OLDN" RENAME_NAMES="${NAMES[*]}"
   # argv.log comes from a detached process the app never waits on: poll for it (up to 15s under load)
-  if [ "$sc" = "new" ] || [ "$sc" = "send" ] || [ "$sc" = "wip" ] || [ "$sc" = "attach" ]; then
+  if [ "$sc" = "new" ] || [ "$sc" = "send" ] || [ "$sc" = "wip" ] || [ "$sc" = "attach" ] || [ "$sc" = "startlater" ]; then
     for _ in $(seq 1 150); do [ -s "$ARGV" ] && break; sleep 0.1; done
   fi
   cp "$ARGV" "$d/argv.log" 2>/dev/null
@@ -296,6 +297,12 @@ if sc == "persist":
 # later (あとで送る): held with their times and taken back before they are due; the fake claude never gets either
 if sc == "later" and os.path.exists(argv):
     if "selftest later" in open(argv).read(): ok = False; notes.append("a scheduled message was sent before its time")
+# startlater (新規 の あとで): the start taken back was never made; the one started with 今すぐ開始 was made once
+if sc == "startlater":
+    a = open(argv).read() if os.path.exists(argv) else ""
+    if "selftest startlater 1" in a: ok = False; notes.append("a start that was taken back was made")
+    n2 = sum(1 for c in a.split("\x1e") if "selftest startlater 2" in c)
+    if n2 != 1: ok = False; notes.append(f"the start made with 今すぐ開始 ran {n2} times, not once")
 allow_skip = os.environ.get("SELFTEST_ALLOW_SKIP") == "1"
 if skips:
     notes.append("SKIPPED: " + " / ".join(skips) + ("" if allow_skip else " (a failure; SELFTEST_ALLOW_SKIP=1 passes it)"))

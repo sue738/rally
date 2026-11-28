@@ -37,6 +37,8 @@ Usage:
   ${NAME} run --as claude|codex --text "…" [--cwd DIR] [--chrome] [--mode plan|acceptEdits|auto|ask]  start an agent headless (--chrome: let it drive Chrome; ask: codex only, its approval prompts are held for the board)
   ${NAME} reply --as claude|codex --session ID --text "…" [--when-free]  continue a session headless (what send does; --when-free: ${tr('今の作業後に送る')}, held while it is at work)
   ${NAME} queue --as claude --session ID [--text "…" | --cancel [--key K] | --now --key K]  hold a message, take it back, or send one held message now
+  ${NAME} run … --send-at MS   hold the start until that time (ms since 1970); made by the first refresh after it, while ${NAME} is open
+  ${NAME} starts [--cancel --key K | --now --key K]   the starts held for a time: listed, one taken back, or one started now
   ${NAME} wip                  what is still open in the sessions that were read (the ${tr('残作業')} view)
   ${NAME} wip --all [--limit N] [--hours H]   read the half-finished ones that were never read (default 10)
   ${NAME} wip --as claude --session ID   read the tail and cache what is still open (what ${tr('やり残しを調べる')} does)
@@ -478,6 +480,15 @@ async function main() {
       return process.stdout.write(Text.json({ ok: true, ...r }));
     } catch (e) { process.stdout.write(Text.json({ error: String(e && e.message || e), ...(o.claimTyped ? { claimTyped: true, key: o.key } : {}) })); process.exitCode = 1; return; }
   }
+  if (o.command === 'starts') {
+    // one shot for the app: the new sessions held for a time (lib/starts.js) — listed, one taken back, or one started now
+    const Starts = require('../lib/starts.js');
+    try {
+      if (o.now) { const r = Starts.startNow({ key: o.key }); return process.stdout.write(Text.json(r.error ? r : { ok: true, ...r })); }
+      if (o.cancel) return process.stdout.write(Text.json({ ok: true, ...Starts.remove({ key: o.key }) }));
+      return process.stdout.write(Text.json({ ok: true, starts: Starts.forState() }));
+    } catch (e) { process.stdout.write(Text.json({ error: String(e && e.message || e) })); process.exitCode = 1; return; }
+  }
   if (o.command === 'label') {
     // one shot for the app: name/colour one session, kept in ~/.rally/labels.json
     const Labels = require('../lib/labels.js');
@@ -605,17 +616,19 @@ async function main() {
     try {
       const files = (o.attach || []).filter(Boolean);
       if (o.sendAtGiven && !(o.sendAt > 0)) throw new Error(tr('送る時刻が過ぎています。時刻を選び直してください'));
+      // 新規 の あとで: the start is held until its time (lib/starts.js) and made by the first refresh after it
+      if (o.command === 'run' && o.sendAt) {
+        if (o.fork) throw new Error(tr('複製 は予約できません。あとで を外して送ってください'));
+        const held = require('../lib/starts.js').add({ agent: o.agentName, text: o.text, dir: o.dirArg, model: o.model, effort: o.effort, chrome: !!o.chrome, mode: o.mode, worktree: !!o.worktree, attachments: files, sendAt: o.sendAt });
+        return process.stdout.write(Text.json({ ok: true, queued: true, why: 'scheduled', sendAt: held.sendAt, key: held.key }));
+      }
       const r = o.command === 'reply'
         ? Board.sendTo({ agent: o.agentName, id: o.session, text: o.text, model: o.model, effort: o.effort, attachments: files, dir: o.dirArg, type: !!o.typeInto, whenFree: !!o.whenFree, ours: !!o.ours, ...(o.sendAt ? { sendAt: o.sendAt } : {}) })
-        : (() => { const Attach = require('../lib/attach.js');
-            // what was attached is copied into the folder the session starts in (lib/attach.js forStart)
-            const at = Attach.forStart({ agent: o.agentName, cwd: o.dirArg, files, worktree: !!o.worktree && !o.fork });
-            if (at.error) throw new Error(at.error);
-            return Dispatch.dispatch({ agent: o.agentName, text: String(o.text || '') + at.lines, model: o.model, effort: o.effort, chrome: !!o.chrome, mode: o.mode || undefined, worktree: !!o.worktree, dir: o.dirArg, addDirs: at.addDirs,
-              ...(o.fork ? { session: Dispatch.recordId('claude', o.fork), fork: true, model: undefined } : {}) }); })();
-      // a start the CLI refused is not a start (sendTo reads its own reply's log)
-      // codex 聞く starts an app server first and says when the turn is under way: waited for, or a refusal would read as started
-      if (o.command === 'run') { const got = Dispatch.outcome(r.log, r.ask ? 20000 : o.agentName === 'codex' ? 1200 : 6000, r.pid, { bg: !!r.bg }); if (got && got.refused) r.error = got.exit ? tr('{agent} がエラーで終了しました(終了コード {code}): {why}', { agent: o.agentName, code: got.exit.signal ? `signal ${got.exit.signal}` : got.exit.code, why: Dispatch.reason(o.agentName, got) }) : tr('{agent} が起動しませんでした: {why}', { agent: o.agentName, why: Dispatch.reason(o.agentName, got) }); if (got && got.conversation) r.conversation = got.conversation; }
+        // the start itself (lib/start.js begin): what was attached is copied into the folder, and a start the CLI did not
+        // take comes back as an error (sendTo reads its own reply's log)
+        : (() => { const b = require('../lib/start.js').begin({ agent: o.agentName, text: o.text, dir: o.dirArg, model: o.model, effort: o.effort, chrome: !!o.chrome, mode: o.mode, worktree: !!o.worktree, attachments: files, fork: o.fork });
+            if (b.early) throw new Error(b.error);
+            return b; })();
       // exit 0: the app passes a JSON answer through only then, and the page needs saved / attach
       if (r.error) return process.stdout.write(Text.json({ error: r.error, ...(r.typeable ? { typeable: true } : {}), ...(r.saved ? { saved: true, attach: String(o.session || '').slice(0, 8) } : {}), ...(r.queued ? { queued: true, why: r.why } : {}), log: r.log }));
       const started = o.command === 'run' ? await nameStartedSession(r, o) : null;

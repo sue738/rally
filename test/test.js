@@ -5541,6 +5541,148 @@ exec sleep 30
         for (const pid of spawned) { try { process.kill(pid); } catch (e) { /* already gone */ } }
       }
     }
+    // ---- 新規 の あとで: a new session held until a picked time (lib/starts.js), made by the first refresh after it
+    {
+      const cp = require('child_process');
+      const Starts = require('../lib/starts.js'), D = require('../lib/dispatch.js');
+      const d = fs.mkdtempSync(path.join(tmp, 'later-'));
+      const ENV = ['RALLY_BIN_CLAUDE', 'RALLY_OUTCOME_MS', 'RALLY_RUNS', 'RALLY_STARTS', 'RALLY_HOME'];
+      const keep = Object.fromEntries(ENV.map((k) => [k, process.env[k]]));
+      let server = null;
+      try {
+        process.env.RALLY_HOME = path.join(d, 'home'); fs.mkdirSync(process.env.RALLY_HOME);
+        process.env.RALLY_RUNS = path.join(d, 'runs');
+        process.env.RALLY_STARTS = path.join(d, 'starts.json');
+        process.env.RALLY_OUTCOME_MS = '3000';
+        const proj = path.join(d, 'proj'); fs.mkdirSync(proj);
+        const calls = path.join(d, 'calls.log');
+        // a stand-in claude: says `backgrounded` as the CLI does, turns down a text with REFUSE in it, and keeps what it was run with
+        const bin = path.join(d, 'claude');
+        fs.writeFileSync(bin, `#!/bin/sh\nif [ "$1" = "agents" ]; then echo '[]'; exit 0; fi\necho "$*" >> "${calls}"\ncase "$*" in *REFUSE*) echo "Error: not today" >&2; exit 1;; esac\necho 'backgrounded · 1a2b3c4d'\n`, { mode: 0o755 });
+        process.env.RALLY_BIN_CLAUDE = bin;
+        const ran = () => { try { return fs.readFileSync(calls, 'utf8').split('\n').filter(Boolean); } catch (e) { return []; } };
+        const thrown = (f) => { try { f(); return ''; } catch (e) { return String(e.message); } };
+        const now = Date.now();
+        const base = { agent: 'claude', text: 'do it later', dir: proj };
+        // 1. what cannot start is refused while the person is there to read why
+        ok('★ start later: a time that has passed, a folder that is not there, an agent that is not one, an empty text and an effort the CLI does not take are refused when the start is held — not found out at its time, with nobody there',
+          /過ぎています/.test(thrown(() => Starts.add({ ...base, sendAt: now - 1 }))) && /過ぎています/.test(thrown(() => Starts.add({ ...base, sendAt: 'soon' }))) && /過ぎています/.test(thrown(() => Starts.add({ ...base })))
+          && /directory not found/.test(thrown(() => Starts.add({ ...base, dir: path.join(d, 'nope'), sendAt: now + 60000 })))
+          && /agent must be one of/.test(thrown(() => Starts.add({ ...base, agent: 'constructor', sendAt: now + 60000 })))
+          && /text is empty/.test(thrown(() => Starts.add({ ...base, text: '  ', sendAt: now + 60000 })))
+          && /effort must be one of/.test(thrown(() => Starts.add({ ...base, effort: 'lots', sendAt: now + 60000 })))
+          && Starts.read().length === 0);
+        // 2. held, and listed for the board
+        const a = Starts.add({ ...base, text: 'second', model: 'sonnet', effort: 'high', mode: 'plan', worktree: true, chrome: true, attachments: ['/x/a.png', '', 5], sendAt: now + 7200000 });
+        const b = Starts.add({ ...base, text: 'first', sendAt: now + 3600000 });
+        const st = Starts.forState(now);
+        ok('★ start later: what is held is listed for the board, the next to start first, with everything it was asked with',
+          st.length === 2 && st[0].key === b.key && st[1].key === a.key && st[1].model === 'sonnet' && st[1].effort === 'high' && st[1].mode === 'plan' && st[1].worktree === true && st[1].chrome === true
+          && JSON.stringify(st[1].attachments) === '["/x/a.png"]' && st[1].sendAt === now + 7200000 && !st[0].error && !st[0].going && a.key !== b.key);
+        // 3. made at its time, once
+        const begun = [];
+        const good = (o) => { begun.push(o); return { pid: 1, log: path.join(d, 'none.log') }; };
+        const d0 = Starts.drain({ begin: good, now });
+        const early = begun.length;
+        const d1 = Starts.drain({ begin: good, now: now + 3600001 });
+        ok('★ start later: nothing starts before its time; at its time the start is made, and leaves the list',
+          d0.started.length === 0 && early === 0 && begun.length === 1 && begun[0].text === 'first' && begun[0].dir === proj && d1.started.length === 1 && d1.held === 1 && Starts.read()[0].key === a.key);
+        const d1b = Starts.drain({ begin: good, now: now + 7200001 });
+        ok('★ start later: the start is made with what was chosen on the screen (model, 考える深さ, mode, worktree, Chrome, the attached files)',
+          d1b.started.length === 1 && begun.length === 2 && begun[1].text === 'second' && begun[1].model === 'sonnet' && begun[1].effort === 'high' && begun[1].mode === 'plan' && begun[1].worktree === true && begun[1].chrome === true
+          && JSON.stringify(begun[1].attachments) === '["/x/a.png"]' && Starts.read().length === 0);
+        // 4. one the CLI did not take
+        const c = Starts.add({ ...base, text: 'will be refused', sendAt: Date.now() + 50 });
+        const d2 = Starts.drain({ begin: () => ({ error: 'claude が起動しませんでした: no', log: '/x/l.log' }), now: Date.now() + 1000 });
+        let again = 0;
+        const d3 = Starts.drain({ begin: () => { again++; return { pid: 1 }; }, now: Date.now() + 2000 });
+        const kept = Starts.forState();
+        ok('★ start later: a start the CLI did not take stays in the list with the CLI\'s words, and is not tried again by itself (a second try could be a second session)',
+          d2.failed.length === 1 && /起動しませんでした: no/.test(d2.failed[0].error) && again === 0 && d3.started.length === 0 && kept.length === 1 && /起動しませんでした: no/.test(kept[0].error) && !kept[0].going);
+        const n1 = Starts.startNow({ key: c.key }, { begin: good });
+        const n2 = Starts.startNow({ key: 'nope' }, { begin: good });
+        ok('★ start later: 今すぐ開始 makes a held start now — one that did not start, too — and says so of one that is gone',
+          n1.ok === true && begun[begun.length - 1].text === 'will be refused' && Starts.read().length === 0 && /もうありません/.test(n2.error));
+        const t5 = Starts.add({ ...base, text: 'throws', sendAt: Date.now() + 50 });
+        Starts.drain({ begin: () => { throw new Error('claude is not installed'); }, now: Date.now() + 1000 });
+        ok('★ start later: a start that could not even be run (the CLI is gone) is kept with why, like one the CLI refused', /claude is not installed/.test(Starts.forState()[0].error));
+        Starts.remove({ key: t5.key });
+        // 5. a refresh that died half-way; one that is being started now
+        const e = Starts.add({ ...base, text: 'half-way', sendAt: Date.now() + 50 });
+        { const items = Starts.read(); items[0].claim = { token: 'dead', at: Date.now() - Starts.CLAIM_MS - 1000 }; Starts.write(items); }
+        let ran2 = 0;
+        const d4 = Starts.drain({ begin: () => { ran2++; return { pid: 1 }; }, now: Date.now() + 1000 });
+        const half = Starts.forState()[0];
+        ok('★ start later: a start whose refresh died half-way may have started, so it is not started again: it stays, saying so',
+          ran2 === 0 && d4.failed.length === 1 && half.unsure === true && /中断しました/.test(half.error));
+        { const items = Starts.read(); delete items[0].error; delete items[0].unsure; items[0].claim = { token: 'live', at: Date.now() }; Starts.write(items); }
+        Starts.drain({ begin: () => { ran2++; return { pid: 1 }; }, now: Date.now() + 1000 });
+        const rm1 = Starts.remove({ key: e.key }), going = Starts.forState()[0].going, nowBusy = Starts.startNow({ key: e.key }, { begin: () => { ran2++; return { pid: 1 }; } });
+        { const items = Starts.read(); delete items[0].claim; Starts.write(items); }
+        const rm2 = Starts.remove({ key: e.key });
+        ok('★ start later: one that is being started this moment is not started twice and not taken back; otherwise 取り消す takes it out and hands back what it was',
+          ran2 === 0 && rm1.removed === 0 && rm1.claimed === true && going === true && nowBusy.claimed === true && rm2.removed === 1 && rm2.item.text === 'half-way' && Starts.read().length === 0);
+        // 6. asked, not answered
+        const quiet = path.join(d, 'quiet.log'); fs.writeFileSync(quiet, '# claude --bg -- x\n');
+        const said = path.join(d, 'said.log'); fs.writeFileSync(said, '# claude --bg -- x\nbackgrounded · 1a2b3c4d\n');
+        Starts.add({ ...base, text: 'no word yet', sendAt: Date.now() + 50 });
+        Starts.drain({ begin: () => ({ pid: 1, log: quiet, bg: true }), now: Date.now() + 1000 });
+        const q = Starts.forState()[0];
+        Starts.startNow({ key: q.key }, { begin: () => ({ pid: 1, log: said, bg: true }) });
+        ok('★ start later: claude asked to start that has not said `backgrounded` is not called started — the row stays and says what will tell; one that said it is gone from the list',
+          q.unsure === true && /まだ「始めた」という返事がありません/.test(q.error) && Starts.read().length === 0);
+        // 7. a cap
+        for (let k = 0; k < Starts.MAX_ITEMS; k++) Starts.add({ ...base, text: 'n' + k, sendAt: now + 3600000 + k });
+        ok('★ start later: at most ' + Starts.MAX_ITEMS + ' are held, and the next is refused in words', /件までです/.test(thrown(() => Starts.add({ ...base, sendAt: now + 3600000 }))) && Starts.read().length === Starts.MAX_ITEMS);
+        Starts.write([]);
+        // 8. the real thing: the CLI holds it, a refresh (`rally state`) makes it
+        const rally = path.join(__dirname, '..', 'bin', 'rally.js');
+        const cli = (...args) => { let out = ''; try { out = cp.execFileSync(process.execPath, [rally, ...args], { encoding: 'utf8', timeout: 60000, stdio: ['ignore', 'pipe', 'pipe'] }); } catch (x) { out = String(x.stdout || ''); } return JSON.parse(out || '{}'); };
+        const fid = '11111111-1111-4111-8111-111111111111';
+        const h1 = cli('run', '--as', 'claude', '--text', 'LATER one', '--cwd', proj, '--model', 'sonnet', '--effort', 'high', '--mode', 'plan', '--send-at', String(Date.now() + 1500));
+        const h2 = cli('run', '--as', 'claude', '--text', 'REFUSE two', '--cwd', proj, '--send-at', String(Date.now() + 1500));
+        const past = cli('run', '--as', 'claude', '--text', 'x', '--cwd', proj, '--send-at', '1000');
+        const forkLater = cli('run', '--as', 'claude', '--text', 'x', '--cwd', proj, '--fork', fid, '--send-at', String(Date.now() + 60000));
+        const heldNow = ran().length, listed = cli('starts').starts || [];
+        ok('★ rally run --send-at holds the start: nothing is run, and `rally starts` lists it; a time that has passed and a 複製 are refused',
+          h1.ok === true && h1.queued === true && h1.why === 'scheduled' && !!h1.key && h2.ok === true && heldNow === 0 && listed.length === 2 && /過ぎています/.test(past.error) && /予約できません/.test(forkLater.error));
+        D.sleepMs(1800);
+        const st1 = cli('state', '--hours', '1');
+        const after = ran();
+        const st2 = cli('state', '--hours', '1');
+        ok('★ the first refresh after its time makes the start as `rally run` would then (its model, effort and mode are passed); one the CLI refused is in the state with the CLI\'s words, and the next refresh starts nothing twice',
+          after.includes('--bg --model sonnet --effort high --permission-mode plan -- LATER one') && after.filter((l) => /REFUSE two/.test(l)).length === 1 && (st1.starts || []).length === 1 && /REFUSE two/.test(st1.starts[0].text)
+          && /起動しませんでした: Error: not today/.test(st1.starts[0].error) && ran().length === after.length && (st2.starts || []).length === 1);
+        const nowAgain = cli('starts', '--now', '--key', st1.starts[0].key);
+        const cx = cli('starts', '--cancel', '--key', st1.starts[0].key);
+        ok('★ rally starts --now tries one again and says what came of it; --cancel takes it back',
+          /起動しませんでした/.test(nowAgain.error || '') && ran().filter((l) => /REFUSE two/.test(l)).length === 2 && cx.removed === 1 && (cli('starts').starts || []).length === 0);
+        // 9. the browser twin: the same hold, and the same start
+        const srv = await Board.serve({ port: 0 }); server = srv.server;
+        const post = async (route, body) => (await fetch(srv.url + route, { method: 'POST', headers: { 'content-type': 'application/json', 'x-rally-token': srv.token }, body: JSON.stringify(body) })).json();
+        const s1 = await post('api/run', { agent: 'claude', text: 'held by the server', dir: proj, effort: 'high', worktree: true, sendAt: Date.now() + 3600000 });
+        const s2 = await post('api/run', { agent: 'claude', text: 'x', dir: proj, sendAt: Date.now() - 1000 });
+        const s3 = await post('api/run', { agent: 'claude', text: 'x', dir: proj, fork: fid, sendAt: Date.now() + 3600000 });
+        const stS = await (await fetch(srv.url + 'api/state?hours=1', { headers: { 'x-rally-token': srv.token } })).json();
+        const s4 = await post('api/starts', { cancel: true, key: s1.key });
+        const s5 = await post('api/starts', { now: true, key: s1.key });
+        ok('★ /api/run with a time holds the start (as the app\'s `rally run --send-at` does), the state lists it with its options, and /api/starts takes it back',
+          s1.ok === true && s1.queued === true && s1.why === 'scheduled' && !!s1.key && /過ぎています/.test(s2.error) && /予約できません/.test(s3.error)
+          && (stS.starts || []).length === 1 && stS.starts[0].effort === 'high' && stS.starts[0].worktree === true && s4.removed === 1 && /もうありません/.test(s5.error) && Starts.read().length === 0);
+        const r1 = await post('api/run', { agent: 'claude', text: 'deep', dir: proj, effort: 'high', worktree: true });
+        const r2 = await post('api/run', { agent: 'claude', text: 'copy', dir: proj, fork: fid });
+        const r3 = await post('api/run', { agent: 'claude', text: 'x', dir: proj, effort: 'lots' });
+        ok('★ /api/run passes 考える深さ, worktree and 複製 as `rally run` does (the browser twin dropped them: the page showed --effort and --worktree, and a 複製 started an unrelated new session)',
+          r1.ok === true && r1.argv.slice(1).join(' ') === '--bg --effort high --worktree -- deep' && r2.ok === true && r2.argv.slice(1).join(' ') === `--bg --resume ${fid} --fork-session -- copy` && /effort must be one of/.test(r3.error || ''));
+        ok('★ app: a new session held for later goes to `rally run --send-at`, with a refresh asked for at its time; the strip\'s buttons go to `rally starts`',
+          /\n\s*if let at = body\["sendAt"\] as\? Double, at > 0 \{ args \+= \["--send-at", String\(Int64\(at\)\)\]; refreshAt\(at \/ 1000\) \}/.test(appSwift())
+          && /case "starts":[\s\S]{0,400}args\.append\("--now"\)[\s\S]{0,200}args\.append\("--cancel"\)[\s\S]{0,200}self\.ack\("starts", self\.runNode\(args\)\)/.test(appSwift()));
+      } catch (e) { ok('start later — ' + (e.stack || e.message), false); }
+      finally {
+        if (server) server.close();
+        for (const k of ENV) { if (keep[k] === undefined) delete process.env[k]; else process.env[k] = keep[k]; }
+      }
+    }
     // the page's own script, executed rather than parsed (test/page.js)
 {
   const r = require('./page.js');
