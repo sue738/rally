@@ -2059,7 +2059,7 @@ try {
     && page.newState().phase === 'starting' && /の開始を予約しています/.test($('#nstate').innerHTML) && !/起動中/.test($('#nstate').innerHTML));
   page.dispatched({ token: [...page.pendingToasts.keys()].pop(), ok: true, queued: true, why: 'scheduled', sendAt: sent.sendAt, key: 'k1' });
   ok('★ start later: held, the screen says when it will start and that Rally has to be open — it does not say 起動しました, nor wait for a card — and the pick is used up (the next start is an ordinary one)',
-    page.newState().phase === 'held' && page.newState().key === 'k1' && new RegExp(page.clock(sent.sendAt).replace(/[/]/g, '\\/') + ' の開始を予約しました').test($('#nstate').innerHTML) && /Rally を開いている間に始めます/.test($('#nstate').innerHTML)
+    page.newState().phase === 'held' && page.newState().key === 'k1' && $('#nstate').innerHTML.includes(page.clock(sent.sendAt) + ' の開始を予約しました') && /Rally を開いている間に始めます/.test($('#nstate').innerHTML)
     && !/起動しました/.test($('#nstate').innerHTML) && page.laterOf(page.NEW_LATER) === null && page.pendingNewOf() === null);
   $('#ntext').value = 'and one now'; enter();
   ok('★ start later: the next start from the screen, with no time picked, carries none', runs().length === 2 && runs()[1].text === 'and one now' && !('sendAt' in runs()[1]));
