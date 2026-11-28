@@ -1,0 +1,22 @@
+// The fixture starts with timed moves on; switching them off keeps old unfinished cards in Your Turn.
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),bad=[],out={};
+const expect=(what,cond)=>{if(!cond)bad.push(what)};
+await wait(()=>live&&live.lanes&&live.cards&&live.cards.length>0,15000);
+const old=(live.cards||[]).filter(c=>c.agent==='claude'&&c.column==='stale');
+out.before=old.map(c=>c.id.slice(0,8));
+expect('the fixture has timed moves enabled and old cards in Waiting',live.lanes.auto===true&&old.length>=2);
+$('#setbtn').click();document.querySelector('.setmenu [data-s="lanes"]').click();
+await wait(()=>!$('#lanepop').hidden,3000);
+const off=$('#lanepop button[data-auto="false"]');
+expect('the setting offers an automatic-off choice',!!off);
+if(off)off.click();
+await wait(()=>live.lanes.auto===false&&old.every(c=>(live.cards||[]).some(x=>x.id===c.id&&x.column==='answered')),15000);
+expect('old unfinished cards return to Your Turn and remain visible',old.every(c=>(live.cards||[]).some(x=>x.id===c.id&&x.column==='answered')));
+expect('the setting says automatic moves are off',laneSummary()===t('自動で移動しない'));
+lanePopOpen(true);const on=$('#lanepop button[data-auto="true"]');
+expect('the old timed option remains available',!!on);
+if(on)on.click();
+await wait(()=>live.lanes.auto===true&&old.every(c=>(live.cards||[]).some(x=>x.id===c.id&&x.column==='stale')),15000);
+expect('turning timed moves back on restores Waiting for the old cards',old.every(c=>(live.cards||[]).some(x=>x.id===c.id&&x.column==='stale')));
+out.after=live.lanes;
+return {ok:bad.length===0,bad,out};

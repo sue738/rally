@@ -19,13 +19,15 @@
  *   lane (as the board classifies it)       session
  *   Your Turn (asked you something)         beta, 12 min ago
  *   Your Turn (answered)                    alpha (long, tools), gamma, epsilon (a subagent), zeta, eta
- *   放置 (quiet for over a day)             delta 30h, home (begun in the home folder) 32h
+ *   放置 (timed moves enabled in fixture)   delta 30h, home (begun in the home folder) 32h
  */
 const fs = require('fs');
 const path = require('path');
 
 const [home, work] = process.argv.slice(2);
 if (!home || !work) { console.error('usage: selftest-home.js <home> <work>'); process.exit(2); }
+fs.mkdirSync(path.join(home, '.rally'), { recursive: true });
+fs.writeFileSync(path.join(home, '.rally', 'lane-hours.json'), JSON.stringify({ auto: true, staleH: 24, doneH: 72 }));
 
 const now = Date.now();
 const MIN = 60000;

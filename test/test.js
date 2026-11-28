@@ -672,21 +672,25 @@ console.log('== live classification (board columns) ==');
   }
   const q = mk4([{ t: now - 300000, kind: 'tool_call', tool: 'AskUserQuestion', callId: 'q' }]);
   ok('question: AskUserQuestion pending reads as a question', /question/.test(Live.classify(q, now).reason));
-  ok('★ a conversation quiet for 7h is still yours — Waiting starts after a day (lib/lanehours.js)', (() => {
+  ok('★ a conversation quiet for 7h is still yours when timed moves are enabled', (() => {
     const c = Live.classify(mk4([{ t: now - 8 * 3600000, kind: 'user', human: true }, { t: now - 7 * 3600000, kind: 'assistant', chars: 20 }, { t: now - 7 * 3600000 + 1000, kind: 'tool_call', tool: 'Bash', callId: 'b1' }, { t: now - 7 * 3600000 + 2000, kind: 'tool_result', callId: 'b1', ok: true }]), now);
     return c.column === 'answered';
   })());
   ok('★ a conversation quiet for 30h is 放置, not done — time passing is not completion', (() => {
-    const c = Live.classify(mk4([{ t: now - 31 * 3600000, kind: 'user', human: true }, { t: now - 30 * 3600000, kind: 'assistant', chars: 20 }, { t: now - 30 * 3600000 + 1000, kind: 'tool_call', tool: 'Bash', callId: 'b1' }, { t: now - 30 * 3600000 + 2000, kind: 'tool_result', callId: 'b1', ok: true }]), now);
+    const c = Live.classify(mk4([{ t: now - 31 * 3600000, kind: 'user', human: true }, { t: now - 30 * 3600000, kind: 'assistant', chars: 20 }, { t: now - 30 * 3600000 + 1000, kind: 'tool_call', tool: 'Bash', callId: 'b1' }, { t: now - 30 * 3600000 + 2000, kind: 'tool_result', callId: 'b1', ok: true }]), now, { auto: true });
     return c.column === 'stale' && c.waiting === 'you' && /quiet for 30h/.test(c.reason);
   })());
   ok('★ past three days it really is done — 放置 is one lane, not a graveyard', (() => {
-    const c = Live.classify(mk4([{ t: now - 80 * 3600000, kind: 'user', human: true }, { t: now - 76 * 3600000, kind: 'assistant', chars: 20 }, { t: now - 76 * 3600000 + 1000, kind: 'tool_call', tool: 'Bash', callId: 'z1' }]), now);
+    const c = Live.classify(mk4([{ t: now - 80 * 3600000, kind: 'user', human: true }, { t: now - 76 * 3600000, kind: 'assistant', chars: 20 }, { t: now - 76 * 3600000 + 1000, kind: 'tool_call', tool: 'Bash', callId: 'z1' }]), now, { auto: true });
     return c.column === 'idle' && /abandoned after 76h/.test(c.reason);
   })());
   ok('★ the hours set in ⚙ move the lanes: Waiting after 6h, Completed after 12h', (() => {
     const s = mk4([{ t: now - 8 * 3600000, kind: 'user', human: true }, { t: now - 7 * 3600000, kind: 'assistant', chars: 20 }, { t: now - 7 * 3600000 + 1000, kind: 'tool_call', tool: 'Bash', callId: 'b2' }, { t: now - 7 * 3600000 + 2000, kind: 'tool_result', callId: 'b2', ok: true }]);
-    return Live.classify(s, now, { staleH: 6, doneH: 12 }).column === 'stale' && Live.classify(s, now, { staleH: 2, doneH: 6 }).column === 'idle';
+    return Live.classify(s, now, { auto: true, staleH: 6, doneH: 12 }).column === 'stale' && Live.classify(s, now, { auto: true, staleH: 2, doneH: 6 }).column === 'idle';
+  })());
+  ok('★ by default, age alone does not move an unfinished conversation to Waiting or Completed', (() => {
+    const s = mk4([{ t: now - 81 * 3600000, kind: 'user', human: true }, { t: now - 80 * 3600000, kind: 'assistant', chars: 20 }, { t: now - 80 * 3600000 + 1000, kind: 'tool_call', tool: 'Bash', callId: 'z2' }]);
+    return Live.classify(s, now).column === 'approval' && Live.classify(s, now, { auto: true }).column === 'idle';
   })());
   {
     // ⚙ → 列が移るまでの時間: saved in RALLY_HOME, read back, and a Completed time below the Waiting one refused
@@ -699,9 +703,16 @@ console.log('== live classification (board columns) ==');
       const bad = L.write(48, 24), r2 = L.read();
       fs.writeFileSync(L.file(), JSON.stringify({ staleH: 'x', doneH: 5000 }));
       const r3 = L.read();
-      ok('★ lane hours: 24h / 72h by default, saved and read back, a Completed time shorter than Waiting refused, junk falls back',
-        d0.staleH === 24 && d0.doneH === 72 && w.ok && r1.staleH === 12 && r1.doneH === 48 && !bad.ok && r2.staleH === 12 && r2.doneH === 48
-        && r3.staleH === 24 && r3.doneH === 72);
+      const off = L.write(12, 48, false), r4 = L.read();
+      const cli = path.join(__dirname, '..', 'bin', 'rally.js');
+      const runLane = (...args) => JSON.parse(require('child_process').execFileSync(process.execPath, [cli, 'lanehours', ...args], { encoding: 'utf8', env: { ...process.env, RALLY_HOME: h } }));
+      const cliOn = runLane('--on'), cliOff = runLane('--off'), cliRead = runLane();
+      ok('★ lane hours: automatic moves are off by default, timed moves can be enabled, and off preserves the chosen hours',
+        d0.auto === false && d0.staleH === 24 && d0.doneH === 72 && w.ok && r1.auto === true && r1.staleH === 12 && r1.doneH === 48
+        && !bad.ok && r2.auto === true && r2.staleH === 12 && r2.doneH === 48 && r3.auto === false && r3.staleH === 24 && r3.doneH === 72
+        && off.ok && r4.auto === false && r4.staleH === 12 && r4.doneH === 48);
+      ok('★ lanehours CLI switches automatic moves on and off without resetting the chosen times',
+        cliOn.auto === true && cliOff.auto === false && cliRead.auto === false && cliRead.staleH === 12 && cliRead.doneH === 48);
     } finally { if (prev === undefined) delete process.env.RALLY_HOME; else process.env.RALLY_HOME = prev; fs.rmSync(h, { recursive: true, force: true }); }
   }
   // a permission prompt does not expire: two background sessions whose
@@ -2674,14 +2685,15 @@ console.log('== kept past the window ==');
   const dirs = { claude: cdir, codex: path.join(tmp, 'nope'), gemini: path.join(tmp, 'nope'), cursor: path.join(tmp, 'nope') };
   const id = 'dddddddd-0000-0000-0000-000000000000';
   const has = (st) => st.cards.find((c) => c.id === id);
-  ok('keep: a three-day-old session is in a 100h window and not in a 1h one', !!has(Board.state({ hours: 100, dirs, alive: false })) && !has(Board.state({ hours: 1, dirs, alive: false })));
+  ok('★ manual lanes: an old unfinished session stays visible even in a 1h window', !!has(Board.state({ hours: 100, dirs, alive: false })) && !!has(Board.state({ hours: 1, dirs, alive: false })));
   {
     const Done = require('../lib/done.js');
     Done.set({ agent: 'claude', id, wrapup: 'none' });
     const cd = has(Board.state({ hours: 1, dirs, alive: false }));
     ok('★ done: a card you closed stays on the board past the time window, in 完了', !!cd && cd.column === 'done');
     Done.clear({ agent: 'claude', id });
-    ok('done: reopened (no longer 完了), it leaves with the window again', !has(Board.state({ hours: 1, dirs, alive: false })));
+    const reopened = has(Board.state({ hours: 1, dirs, alive: false }));
+    ok('done: reopened (no longer 完了), it returns to Your Turn even after three days', !!reopened && reopened.column === 'needs-you');
   }
   // a file outside the agent's root is never read, even if the index said so
   const Scan = require('../lib/scan.js');
@@ -3252,8 +3264,8 @@ console.log('== board server ==');
           ok('★ 完了 does not come back because its process is at work (a notification, a peer, a wake-up): only a message from you reopens it',
             cs[0].column === 'done' && cs[1].column === 'done' && cs[2].column === 'done' && cs[3].column === 'done');
           ok('★ a live session stays on the board past the time window, and an open card (Your Turn, Waiting) until it moves to Completed',
-            /now - c\.lastT < hours \* 3600000 \|\| \(c\.column !== 'idle' && now - c\.lastT < lanes\.doneH \* 3600000\)\s*\|\| \(live && live\.has\(c\.id\)\)/.test(boardSrc())
-            && /sinceMs: now - Math\.max\(hours, lanes\.doneH\) \* 3600000/.test(boardSrc()));
+            /c\.column !== 'idle' && \(!lanes\.auto \|\| now - c\.lastT < lanes\.doneH \* 3600000\)/.test(boardSrc())
+            && /sinceMs: lanes\.auto \? now - Math\.max\(hours, lanes\.doneH\) \* 3600000 : undefined/.test(boardSrc()));
           const D = require('../lib/dispatch.js');
           const f = D.buildCommand({ agent: 'claude', text: 'x', dir: '/tmp', session: '11111111-1111-4111-8111-111111111111', fork: true, worktree: true }).args;
           ok('★ fork: --resume <id> --fork-session (--worktree) -- text', f.join(' ') === '--bg --resume 11111111-1111-4111-8111-111111111111 --fork-session --worktree -- x');

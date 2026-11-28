@@ -64,6 +64,7 @@ js_scenarios() {
     75-keys.js|01-keymap.js|90-help.js|92-keyset.js)        echo "kbd keys keybind qmark";;
     84-diff.js|87-viewer.js|88-review.js)                   echo "review view detail";;
     78-boot.js|81-palette.js)                               echo "views controls covered palhold away";;
+    92-lanes.js)                                            echo "laneauto view";;
     *)                                                      echo "view detail covered";;
   esac
 }
@@ -77,6 +78,7 @@ for_file() {
     lib/ui/css/*.css)    css_scenarios "$1";;
     lib/ui/js/*.js)      js_scenarios "$1";;
     lib/ui/index.html)   echo "view layout controls covered";;
+    lib/lanehours.js|lib/live.js|lib/board/state.js) echo "laneauto view detail send whenfree";;
     lib/*)               echo "view detail send whenfree";;
     *)                   echo DEFAULT;;
   esac
