@@ -6,6 +6,7 @@ import CoreServices
 private var transcriptStream: FSEventStreamRef?
 private var movedNames = Set<String>()
 private var movedTimer: Timer?
+private var movedLast = Date.distantPast
 
 extension AppDelegate {
     func watchTranscripts() {
@@ -28,11 +29,14 @@ extension AppDelegate {
         FSEventStreamStart(s)
         transcriptStream = s
     }
-    /// at most one message a second
+    /// At most one message a second, and the first write after a quiet second goes at once: the open
+    /// conversation is read on it (06-history.js histMoved), and a second's wait there is a second the list
+    /// and the session beside it disagree.
     func flushMoved() {
         if movedTimer != nil || movedNames.isEmpty { return }
-        movedTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: false) { [weak self] _ in
-            movedTimer = nil
+        let wait = min(1.0, max(0.1, 1.0 - Date().timeIntervalSince(movedLast)))
+        movedTimer = Timer.scheduledTimer(withTimeInterval: wait, repeats: false) { [weak self] _ in
+            movedTimer = nil; movedLast = Date()
             let names = Array(movedNames.prefix(200)); movedNames.removeAll()
             guard let data = try? JSONSerialization.data(withJSONObject: names), let js = String(data: data, encoding: .utf8) else { return }
             self?.call("window.__kanban.filesMoved&&window.__kanban.filesMoved(\(js))")

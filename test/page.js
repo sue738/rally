@@ -91,7 +91,7 @@ function runPage(saved = {}) {
   };
   const names = Object.keys(scope);
   // `return` the page's own functions so they can be called from here.
-  const body = src + '\n;return {ptyInputBox, ptyInputHas, mdRender, bangCmd, bangMark, sentEchoes, echoRestore, yourOrderSet, effortDefault, yourSorted: () => yourSort(live.cards), laneLocalSet, live: () => live, dlgParse, dlgSeen, askHtml, ptyFixKind, toggleNew, syncPanelBtns, openFirstPanel: () => { openedFirst = false; openFirst(); }, histReconcile, thinkState, palItems, unreadReplies, unreadChip, seenBaseline, awayGroups, awayLine, fwdTargets, seenMapRef: () => seenMap, seenARef: () => seenA, echoTyped, unreadFromOf, isUnread, unreadShown, markSeen, unreadCount, unreadAllRead, seenBase: () => seenBase, histAsk, histPut, histCache, histTouch, clock, matchQuery, searchSuggest, flash, copyId, wfHeldOf, wfLocal, wfSend, wfBusy, wfTypeCodexHeld, wfClaimed, moreChips, etaLabel, etaChip, etaSettle, etaTaskChip, prHtml, hist: document.querySelector(\'#mhist\'), body: () => document.querySelector(\'#mbody\'), openDetail, openNew, openPendingAll, pendCounts, wipStart, jobsHtml, whenNext, renderHistory, applyState, render, reasonJa, applyTheme, pendLine, echoSent, sentEchoes, historyHtml, cardSig, thinkState, resumeCell, fuzzy, openPalette, closePalette, arrivals, stuckText, kidsPlan, mdRender, diffRender, diffLines, reviewMessage, openChanges, notesOf, sendNotes, noteHere, renderChangesFor: (j) => window.__kanban.changes(j), linkify, askHtml, qAnswers, qPick, permAnswer, modelVer, famVersions, autoHue, topicKey, parseQuery, matchQuery, flipDeltas, prArrived, prNumOf, qerrText, notifyBar, PAL_ACTIONS, clicks: document.clicks, prMergeable, prFinish, prFinished, prDone, wtHtml, wtNote, wtPost, pendAct, dispatch, pendingToasts, dispatched: (r) => window.__kanban.dispatched(r), startPaneCmd, newState: () => newRun, pendingNewOf: () => pendingNew, panel: () => panelKey, togglePanel, closeDetail, sel: () => sel, setSel: (k) => { sel = k; }, openFor: () => openFor, boardView: () => boardView, setView, VIEWS, cshow, setCardShow, CARD_FIELDS, CHIP_FIELDS, chipOrder, setCardOrder, orderedChips, cardShowOpen, ptys, ptyEnded, kanban: window.__kanban, sentEchoes, panelView: () => panelView, panelPrefSet, ptyUnpark, setFn: (n, f) => { eval(n + \' = f\'); }, bgNote, bgPopOpen, bgStopTasks, bgPopRefresh, win: window, mountPanelTerm, takeoverWhy, KM_DEFS, KM_GROUPS, KM_PRESETS, kmCanon, kmAct, kmBad, kmSet, kmReset, kmResetAll, kmPreset, kmPresetNow, kmLoad, kmParse, kmKey, kmL, kmLabel, kmText, kmOver: () => kmOver, SHORTCUTS, drawHelp, openKeys, keyDraw, kmCapKey, keyCap: () => keyCap, setKeyCap: (v) => { keyCap = v; }, openViewer, viewEdit, viewSave, viewEditable, viewerNow: () => viewer, startsDraw, startsRowHtml, startsDraft, startsAnswered, startsNotices, laterChip, laterSet, laterOf, laterAt, NEW_LATER, newLaterSync, provisionalCard, detailMetaHtml, draftGet, draftSet};';
+  const body = src + '\n;return {ptyInputBox, ptyInputHas, mdRender, bangCmd, bangMark, sentEchoes, echoRestore, yourOrderSet, effortDefault, yourSorted: () => yourSort(live.cards), laneLocalSet, live: () => live, dlgParse, dlgSeen, askHtml, ptyFixKind, toggleNew, syncPanelBtns, openFirstPanel: () => { openedFirst = false; openFirst(); }, histReconcile, thinkState, palItems, unreadReplies, unreadChip, seenBaseline, awayGroups, awayLine, fwdTargets, seenMapRef: () => seenMap, seenARef: () => seenA, echoTyped, unreadFromOf, isUnread, unreadShown, markSeen, unreadCount, unreadAllRead, seenBase: () => seenBase, histAsk, histPut, histFollow, histMoved, histFresh, histAnswered, histCache, histTouch, clock, matchQuery, searchSuggest, flash, copyId, wfHeldOf, wfLocal, wfSend, wfBusy, wfTypeCodexHeld, wfClaimed, moreChips, etaLabel, etaChip, etaSettle, etaTaskChip, prHtml, hist: document.querySelector(\'#mhist\'), body: () => document.querySelector(\'#mbody\'), openDetail, openNew, openPendingAll, pendCounts, wipStart, jobsHtml, whenNext, renderHistory, applyState, render, reasonJa, applyTheme, pendLine, echoSent, sentEchoes, historyHtml, cardSig, thinkState, resumeCell, fuzzy, openPalette, closePalette, arrivals, stuckText, kidsPlan, mdRender, diffRender, diffLines, reviewMessage, openChanges, notesOf, sendNotes, noteHere, renderChangesFor: (j) => window.__kanban.changes(j), linkify, askHtml, qAnswers, qPick, permAnswer, modelVer, famVersions, autoHue, topicKey, parseQuery, matchQuery, flipDeltas, prArrived, prNumOf, qerrText, notifyBar, PAL_ACTIONS, clicks: document.clicks, prMergeable, prFinish, prFinished, prDone, wtHtml, wtNote, wtPost, pendAct, dispatch, pendingToasts, dispatched: (r) => window.__kanban.dispatched(r), startPaneCmd, newState: () => newRun, pendingNewOf: () => pendingNew, panel: () => panelKey, togglePanel, closeDetail, sel: () => sel, setSel: (k) => { sel = k; }, openFor: () => openFor, boardView: () => boardView, setView, VIEWS, cshow, setCardShow, CARD_FIELDS, CHIP_FIELDS, chipOrder, setCardOrder, orderedChips, cardShowOpen, ptys, ptyEnded, kanban: window.__kanban, sentEchoes, panelView: () => panelView, panelPrefSet, ptyUnpark, setFn: (n, f) => { eval(n + \' = f\'); }, bgNote, bgPopOpen, bgStopTasks, bgPopRefresh, win: window, mountPanelTerm, takeoverWhy, KM_DEFS, KM_GROUPS, KM_PRESETS, kmCanon, kmAct, kmBad, kmSet, kmReset, kmResetAll, kmPreset, kmPresetNow, kmLoad, kmParse, kmKey, kmL, kmLabel, kmText, kmOver: () => kmOver, SHORTCUTS, drawHelp, openKeys, keyDraw, kmCapKey, keyCap: () => keyCap, setKeyCap: (v) => { keyCap = v; }, openViewer, viewEdit, viewSave, viewEditable, viewerNow: () => viewer, startsDraw, startsRowHtml, startsDraft, startsAnswered, startsNotices, laterChip, laterSet, laterOf, laterAt, NEW_LATER, newLaterSync, provisionalCard, detailMetaHtml, draftGet, draftSet};';
   const fn = new Function(...names, body);
   // a key press as the board's own listeners get it, in the order they were added
   const key = (k) => {
@@ -2114,6 +2114,47 @@ try {
   const pc = page.provisionalCard('claude', '1a2b3c4d', '', { dir: '/Users/me/work/proj', text: 'go' });
   ok('★ new: the stand-in card of a session that has just started says 0秒前, not NaN日前 (it had no idle time at all)', pc.idleS === 0 && !/NaN/.test(page.detailMetaHtml(pc, true)) && /0秒前/.test(page.detailMetaHtml(pc, true)));
 } catch (e) { ok('start later (strip) — ' + e.stack.split('\n').slice(0, 3).join(' | '), false); }
+console.log('== the open conversation follows its transcript ==');
+try {
+  const page = runPage();
+  const base = { cards: [], agents: [], hours: 24, collisions: [], home: '/Users/me', trusted: ['/Users/me/work'] };
+  const card = { agent: 'claude', id: 'aaaabbbb-0000-4000-8000-000000000001', column: 'needs-you', project: '/Users/me/work/p', title: 'T', lastT: 1000, idleS: 5, reason: '' };
+  const key = card.agent + ':' + card.id;
+  const asks = () => page.fetched.filter((x) => String(x[0]).startsWith('api/history?') && String(x[0]).includes(card.id)).length;
+  const answer = () => page.histPut({ agent: 'claude', session: card.id, turns: [] });   // a read comes back: stamped with the lastT it was asked at
+  page.applyState({ ...base, cards: [card] });
+  page.openDetail(card);
+  answer();
+  const a0 = asks();
+  // the cursor is in the panel's message box: the panel is not redrawn under it
+  page.document.activeElement = { tagName: 'TEXTAREA', closest: (s) => (s === '#mbody' ? {} : null) };
+  const moved = { ...card, column: 'working', lastT: 2000, reason: '作業中' };
+  page.applyState({ ...base, cards: [moved] });
+  const a1 = asks();
+  ok('★ follow: the session wrote while the cursor is in its message box — the panel is kept as it is, and its conversation is read again all the same (it used to wait until the cursor left the box, while the card in the list had the new message)',
+    a1 === a0 + 1 && page.histAsk.get(key) === 2000);
+  answer();
+  page.applyState({ ...base, cards: [moved] });
+  const a2 = asks();
+  ok('★ follow: nothing new since the last read → no read (a state every few seconds is not a read every few seconds)', a2 === a1);
+  page.document.activeElement = undefined;
+  page.applyState({ ...base, cards: [moved] });   // the kept redraw is made now
+  answer();
+  const a3 = asks();
+  page.applyState({ ...base, cards: [{ ...moved, lastT: 3000 }] });
+  ok('★ follow: a state that changes nothing the panel shows about the card, but has a newer last line, reads the conversation too', asks() === a3 + 1);
+  answer();
+  // the app's file watch: the open session's transcript moved
+  const a4 = asks();
+  const other = page.histMoved(['zzzz-other-session.jsonl']);
+  const first = page.histMoved([card.id + '.jsonl']);
+  const again = page.histMoved([card.id + '.jsonl']);
+  ok('★ follow: the file watch naming the open session\'s transcript reads its conversation at once — not another session\'s file, and not twice in the same moment',
+    other === false && first === true && again === false && asks() === a4 + 1);
+  ok('★ follow: the page\'s filesMoved hands the names to it, the 5 s poll decides by the card as the state has it now (not the one the panel was drawn from), and the app sends the first write of a burst without a second\'s wait',
+    /histMoved\(ns\)\}/.test(uiScript()) && /setInterval\(\(\)=>\{const oc=histFresh\(\);if\(!oc\)return;/.test(uiScript())
+    && /let wait = min\(1\.0, max\(0\.1, 1\.0 - Date\(\)\.timeIntervalSince\(movedLast\)\)\)/.test(fs.readFileSync(path.join(__dirname, '..', 'app', 'Sources', 'Rally', 'Watch.swift'), 'utf8')));
+} catch (e) { ok('follow (open conversation) — ' + e.stack.split('\n').slice(0, 3).join(' | '), false); }
 console.log(`\n${pass} passed, ${fail} failed`);
 if (require.main === module) process.exit(fail ? 1 : 0);
 module.exports = { pass, fail };

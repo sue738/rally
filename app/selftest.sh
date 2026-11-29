@@ -35,7 +35,7 @@ if [ -n "${SELFTEST_REAL_CLAUDE:-}" ]; then
     echo "SELFTEST_REAL_CLAUDE=1 needs RALLY_SELFTEST_SESSION and RALLY_SELFTEST_SESSION2 (scratch sessions made for it)"; exit 2
   fi
 fi
-scenarios=("$@"); [ ${#scenarios[@]} -eq 0 ] && scenarios=(view zoom worker new send detail review resize finish wip term pty attach keys kbd notify termsize split close views panelterm ptycache shellenv termcmd askwire askq reply attwait camera homesend bang bangrun bangwait model yaynew grips askpop cardstep qmark onerow shifttype termime ptyglyph typekeys keysteal uismall listdock termui panelstat pendpage jobspage panelacts whenfree drafts histscroll takeover termblack persist keybind rename controls laneauto codexterm inputbox covered agynew later startlater away diagnose forward palhold termask layout)
+scenarios=("$@"); [ ${#scenarios[@]} -eq 0 ] && scenarios=(view zoom worker new send detail review resize finish wip term pty attach keys kbd notify termsize split close views panelterm ptycache shellenv termcmd askwire askq reply attwait camera homesend bang bangrun bangwait model yaynew grips askpop cardstep qmark onerow shifttype termime ptyglyph typekeys keysteal uismall listdock termui panelstat pendpage jobspage panelacts whenfree drafts histscroll takeover termblack persist keybind rename controls laneauto codexterm inputbox covered agynew later startlater away diagnose forward palhold termask livelag layout)
 SCRATCH="$(mktemp -d)"
 # the scratch holds a copy of the app: removed however the run ends
 trap 'rm -rf "$SCRATCH"' EXIT
@@ -182,6 +182,47 @@ PY
       done ) >/dev/null 2>&1 &
     wfpid=$!
   fi
+  # livelag: a fixture session that keeps writing while its conversation is open (selftest/livelag.js times how long each
+  # message takes to reach its card and the conversation). It starts once the page has coloured the card; every message
+  # carries the time it was written. The turn stays open (a tool call each time) until the last one ends it.
+  llpid=; lbak=
+  if [ "$sc" = "livelag" ]; then
+    lsid="$(fixture gamma)"
+    lf="$(find "$FH/.claude/projects" -name "$lsid.jsonl" | head -1)"; lbak="$SCRATCH/livelag-$sc.bak"; cp -p "$lf" "$lbak"
+    ( WL="$SCRATCH/labels-$sc.json"
+      for _ in $(seq 1 1500); do grep -q '"color"' "$WL" 2>/dev/null && break; sleep 0.2; done
+      python3 - "$lf" 7 6.3 <<'PY'
+import json, sys, time
+f, n, every = sys.argv[1], int(sys.argv[2]), float(sys.argv[3])
+last = json.loads(open(f).read().rstrip('\n').split('\n')[-1])
+base = {k: last[k] for k in ('cwd', 'sessionId', 'entrypoint', 'userType', 'version') if k in last}
+def put(rows):
+    with open(f, 'a') as w:
+        for o in rows: w.write(json.dumps(o, ensure_ascii=False) + '\n')
+def stamp():
+    ms = int(time.time() * 1000)
+    return ms, time.strftime('%Y-%m-%dT%H:%M:%S', time.gmtime(ms / 1000)) + '.%03dZ' % (ms % 1000)
+ms, ts = stamp()
+put([{**base, 'type': 'user', 'timestamp': ts, 'message': {'role': 'user', 'content': 'selftest livelag: go'}}])
+time.sleep(1.5)
+tid = ''
+for i in range(1, n + 1):
+    ms, ts = stamp()
+    rows = []
+    if tid: rows.append({**base, 'type': 'user', 'timestamp': ts, 'message': {'role': 'user', 'content': [{'type': 'tool_result', 'tool_use_id': tid, 'content': 'ok'}]}})
+    text = {'type': 'text', 'text': 'selftest livelag %d @%d .' % (i, ms)}
+    if i < n:
+        tid = 'toolu_ll_%d' % i
+        rows.append({**base, 'type': 'assistant', 'timestamp': ts, 'message': {'role': 'assistant', 'model': 'claude-selftest', 'stop_reason': 'tool_use', 'content': [text, {'type': 'tool_use', 'id': tid, 'name': 'Bash', 'input': {'command': 'sleep 6'}}]}})
+    else:
+        rows.append({**base, 'type': 'assistant', 'timestamp': ts, 'message': {'role': 'assistant', 'model': 'claude-selftest', 'stop_reason': 'end_turn', 'content': [text]}})
+        rows.append({**base, 'type': 'system', 'subtype': 'turn_duration', 'timestamp': ts, 'durationMs': 40000})
+    put(rows)
+    time.sleep(every)
+PY
+    ) >/dev/null 2>&1 &
+    llpid=$!
+  fi
   # takeover (ここで開き直す): a fixture session open in "another terminal" (a stand-in pid); when it
   # exits, TK-closed goes into argv.log, and a resume must come only after it
   tkpid=; tkwatch=
@@ -216,6 +257,7 @@ PY
   fi
   for phase in "${phases[@]}"; do
   pd="$d"; extra=(); if [ -n "$phase" ]; then extra=(RALLY_SELFTEST_PHASE="$phase" RALLY_SELFTEST_SESSION="${RALLY_SELFTEST_SESSION:-}" RALLY_SELFTEST_SESSION2="${RALLY_SELFTEST_SESSION2:-}" SELFTEST_REAL_CLAUDE="${SELFTEST_REAL_CLAUDE:-}"); fi
+  [ "$sc" = "livelag" ] && extra+=(RALLY_SELFTEST_SESSION="$lsid")
   [ "$sc" = "soak" ] && extra+=(RALLY_SELFTEST_PHASES="$lastphase" RALLY_SELFTEST_MINUTES="${SOAK_MIN:-40}")
   if [ -n "$phase" ] && [ "$phase" -lt "$lastphase" ]; then pd="$d/phase$phase"; mkdir -p "$pd"; extra+=(RALLY_SELFTEST_KEEPPTY=1); fi
   # the app's own log (RALLY_HOME/app.log), kept per scenario as board.log
@@ -257,6 +299,8 @@ EOF
   for hp in ${hookpids[@]+"${hookpids[@]}"}; do kill "$hp" 2>/dev/null; wait "$hp" 2>/dev/null; done
   [ -n "$wfpid" ] && { pkill -P "$wfpid" 2>/dev/null; kill "$wfpid" 2>/dev/null; wait "$wfpid" 2>/dev/null; }
   [ -n "${zbak:-}" ] && [ -f "$zbak" ] && { cp -p "$zbak" "$zf"; rm -f "$zbak" "$zf.wftid"; zbak=; }
+  [ -n "${llpid:-}" ] && { pkill -P "$llpid" 2>/dev/null; kill "$llpid" 2>/dev/null; wait "$llpid" 2>/dev/null; }
+  [ -n "${lbak:-}" ] && [ -f "$lbak" ] && { cp -p "$lbak" "$lf"; rm -f "$lbak"; lbak=; }
   # the sampler takes one last look and writes its summary
   [ -n "$samplerpid" ] && { sleep 8; kill -TERM "$samplerpid" 2>/dev/null; wait "$samplerpid" 2>/dev/null; }
   # takeover: a stand-in still running when the app quit was never closed
