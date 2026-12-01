@@ -357,7 +357,7 @@ if (api) {
       ok('★ question: the answer goes to the board as decision "answer" with the answers', sent && JSON.stringify(JSON.parse(sent[1].body)) === JSON.stringify({ id: 'c'.repeat(32), decision: 'answer', answers: { 'Which color?': 'Green' } }));
       // what is open in the terminal when no hook holds it: named, and why it is answered there
       const dlg = (w) => api.askHtml({ ...card, alive: true, aliveStatus: 'waiting', aliveWaitingFor: w });
-      ok('★ dialog: a /command\'s screen says what it is and that the board cannot answer it', /端末でダイアログが開いたままです/.test(dlg('dialog open')) && /\/chrome/.test(dlg('dialog open')) && /ボードからは答えられません/.test(dlg('dialog open')) && /届け待ち/.test(dlg('dialog open')));
+      ok('★ dialog: a /command\'s screen says what it is and that the board cannot answer it', /端末でダイアログが開いたままです/.test(dlg('dialog open')) && /\/chrome/.test(dlg('dialog open')) && /ボードからは答えられません/.test(dlg('dialog open')) && /順番待ち/.test(dlg('dialog open')));
       ok('★ dialog: a question not held for the board says it is a question, and which ones the board answers', /端末で質問が開いたままです/.test(dlg('input needed')) && /ボードを開いている間に出た質問/.test(dlg('input needed')));
       ok('dialog: anything else is named by what Claude Code calls it', /sandbox request/.test(dlg('sandbox request')) && /ボードからは答えられません/.test(dlg('sandbox request')));
       ok('question: its lane line reads 端末で質問が開いたまま when only the terminal has it', api.reasonJa({ ...card, reason: 'waiting for input needed (claude agents)' }) === '端末で質問が開いたまま');

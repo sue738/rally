@@ -2399,6 +2399,46 @@ console.log('== history: a message delivered from another session ==');
   ok('★ history: a held message the session has since taken is not 届け待ち; one still held is', !turns.some((x) => x.waiting && /gmail/.test(x.text)) && turns.some((x) => x.waiting && x.text === 'まだ届いていない'));
 }
 {
+  // seen on a real session: two `! command`s typed one after the other. The first ran at once, the second was held
+  // behind it (enqueue) and taken when it ended (an empty dequeue). Claude Code writes a command down only when it has
+  // finished, so while the second ran the record had the dequeue and nothing after it: the thread dropped it, and
+  // before that it read 届け待ち though it was in the terminal all along
+  const LM = require('../lib/lastMessage.js');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'rally-qb-'));
+  const f = path.join(d, 's.jsonl');
+  const t = (s) => new Date(Date.now() - 600000 + s * 1000).toISOString();
+  const A = 'cd ~/p && gcloud run deploy a', B = 'cd ~/p && gcloud run deploy b';
+  const rec = [
+    { type: 'assistant', timestamp: t(1), message: { role: 'assistant', content: [{ type: 'text', text: 'コミットしました' }] } },
+    { type: 'queue-operation', operation: 'enqueue', timestamp: t(12), content: B },
+    { type: 'user', timestamp: t(10), message: { role: 'user', content: '<bash-input>' + A + '</bash-input>' } },
+    { type: 'user', timestamp: t(90), message: { role: 'user', content: '<bash-stdout>Done a</bash-stdout><bash-stderr></bash-stderr>' } },
+    { type: 'assistant', timestamp: t(95), message: { role: 'assistant', content: [{ type: 'text', text: 'a は出ました' }] } },
+  ];
+  const at = (n) => { fs.writeFileSync(f, rec.slice(0, n).map((x) => JSON.stringify(x)).join('\n')); return LM.history({ agent: 'claude', file: f }).turns; };
+  try {
+    let tu = at(2);
+    ok('★ history: a command held behind another is waiting (順番待ち), not running', tu.some((x) => x.waiting && x.text === B) && !tu.some((x) => x.running));
+    rec.push({ type: 'queue-operation', operation: 'dequeue', timestamp: t(100), content: '' });
+    tu = at(rec.length);
+    const last = tu[tu.length - 1];
+    ok('★ history: taken and running (dequeue, nothing written since) is in the thread as running, at the end', last.kind === 'user' && last.running && last.text === B && !tu.some((x) => x.waiting));
+    rec.push({ type: 'user', timestamp: t(100), message: { role: 'user', content: '<bash-input>' + B + '</bash-input>' } });
+    rec.push({ type: 'user', timestamp: t(180), message: { role: 'user', content: '<bash-stdout>Done b</bash-stdout><bash-stderr></bash-stderr>' } });
+    tu = at(rec.length);
+    ok('… once it has finished, it is the `! command` it was, once, and nothing is running', !tu.some((x) => x.running || x.waiting) && tu.filter((x) => x.text === '! ' + B).length === 1);
+    // a message (not a command) is written the moment it is taken: never left as running
+    const m = [
+      { type: 'queue-operation', operation: 'enqueue', timestamp: t(1), content: 'つぎはこれ' },
+      { type: 'queue-operation', operation: 'dequeue', timestamp: t(5), content: '' },
+      { type: 'attachment', timestamp: t(5), attachment: { type: 'queued_command', prompt: 'つぎはこれ' } },
+    ];
+    fs.writeFileSync(f, m.map((x) => JSON.stringify(x)).join('\n'));
+    tu = LM.history({ agent: 'claude', file: f }).turns;
+    ok('history: a message taken mid-turn is a turn of yours, not running', tu.length === 1 && !tu[0].running && tu[0].text === 'つぎはこれ');
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+}
+{
   // seen on a real session: older leftovers took the empty dequeue, and a harness notice the session had
   // already been handed (an isMeta user entry) stayed at the end as yours — 考え中 under Your Turn
   const LM = require('../lib/lastMessage.js');
