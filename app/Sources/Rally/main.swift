@@ -525,6 +525,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                 }
             }
             let (out, code) = self.runNodeFast(["history", "--as", agent, "--session", session, "--hours", String(hours)])
+            // selftest livequiet: a slow read (a cold or busy worker), its answer as of when it began, given this much later
+            if self.selftesting, let ms = Int(Env.get("SELFTEST_HISTORY_DELAY_MS") ?? ""), ms > 0 { Thread.sleep(forTimeInterval: Double(ms) / 1000) }
             if code == 0, (try? JSONSerialization.jsonObject(with: Data(out.utf8))) != nil {
                 self.call("window.__kanban.history(\(out))")
             } else {

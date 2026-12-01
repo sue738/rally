@@ -35,7 +35,7 @@ if [ -n "${SELFTEST_REAL_CLAUDE:-}" ]; then
     echo "SELFTEST_REAL_CLAUDE=1 needs RALLY_SELFTEST_SESSION and RALLY_SELFTEST_SESSION2 (scratch sessions made for it)"; exit 2
   fi
 fi
-scenarios=("$@"); [ ${#scenarios[@]} -eq 0 ] && scenarios=(view zoom worker new send detail review resize finish wip term pty attach keys kbd notify termsize split close views panelterm ptycache shellenv termcmd askwire askq reply attwait camera homesend bang bangrun bangwait model yaynew grips askpop cardstep qmark onerow shifttype termime ptyglyph typekeys keysteal uismall listdock termui panelstat pendpage jobspage panelacts whenfree drafts histscroll takeover termblack persist keybind rename controls laneauto codexterm inputbox covered agynew later startlater away diagnose forward palhold termask livelag layout)
+scenarios=("$@"); [ ${#scenarios[@]} -eq 0 ] && scenarios=(view zoom worker new send detail review resize finish wip term pty attach keys kbd notify termsize split close views panelterm ptycache shellenv termcmd askwire askq reply attwait camera homesend bang bangrun bangwait model yaynew grips askpop cardstep qmark onerow shifttype termime ptyglyph typekeys keysteal uismall listdock termui panelstat pendpage jobspage panelacts whenfree drafts histscroll takeover termblack persist keybind rename controls laneauto codexterm inputbox covered agynew later startlater away diagnose forward palhold termask livelag livequiet layout)
 SCRATCH="$(mktemp -d)"
 # the scratch holds a copy of the app: removed however the run ends
 trap 'rm -rf "$SCRATCH"' EXIT
@@ -223,6 +223,37 @@ PY
     ) >/dev/null 2>&1 &
     llpid=$!
   fi
+  # livequiet: the last message of a turn is written while the open conversation is being read (a slow read: the app
+  # holds each answer back RALLY_SELFTEST_HISTORY_DELAY_MS, as of when it began), and then the session is quiet. Its
+  # lines are stamped a minute back, past the panel's 45 s poll after a last line, as they are by the time a slow read
+  # is done: only a read that follows the one in flight can bring the last message (selftest/livequiet.js waits for it).
+  if [ "$sc" = "livequiet" ]; then
+    lsid="$(fixture gamma)"
+    lf="$(find "$FH/.claude/projects" -name "$lsid.jsonl" | head -1)"; lbak="$SCRATCH/livequiet-$sc.bak"; cp -p "$lf" "$lbak"
+    ( WL="$SCRATCH/labels-$sc.json"
+      for _ in $(seq 1 1500); do grep -q '"color"' "$WL" 2>/dev/null && break; sleep 0.2; done
+      python3 - "$lf" "$SCRATCH/livequiet-written" <<'PY'
+import json, sys, time
+f, mark = sys.argv[1], sys.argv[2]
+last = json.loads(open(f).read().rstrip('\n').split('\n')[-1])
+base = {k: last[k] for k in ('cwd', 'sessionId', 'entrypoint', 'userType', 'version') if k in last}
+def put(rows):
+    with open(f, 'a') as w:
+        for o in rows: w.write(json.dumps(o, ensure_ascii=False) + '\n')
+def say(k, back):
+    ms = int(time.time() * 1000) - back
+    ts = time.strftime('%Y-%m-%dT%H:%M:%S', time.gmtime(ms / 1000)) + '.%03dZ' % (ms % 1000)
+    put([{**base, 'type': 'user', 'timestamp': ts, 'message': {'role': 'user', 'content': 'selftest livequiet: go %d' % k}},
+         {**base, 'type': 'assistant', 'timestamp': ts, 'message': {'role': 'assistant', 'model': 'claude-selftest', 'stop_reason': 'end_turn', 'content': [{'type': 'text', 'text': 'selftest livequiet %d @%d .' % (k, int(time.time() * 1000))}]}},
+         {**base, 'type': 'system', 'subtype': 'turn_duration', 'timestamp': ts, 'durationMs': 4000}])
+say(1, 61000)
+time.sleep(2.5)
+say(2, 60000)
+open(mark, 'w').write(str(int(time.time() * 1000)))
+PY
+    ) >/dev/null 2>&1 &
+    llpid=$!
+  fi
   # takeover (ここで開き直す): a fixture session open in "another terminal" (a stand-in pid); when it
   # exits, TK-closed goes into argv.log, and a resume must come only after it
   tkpid=; tkwatch=
@@ -258,6 +289,7 @@ PY
   for phase in "${phases[@]}"; do
   pd="$d"; extra=(); if [ -n "$phase" ]; then extra=(RALLY_SELFTEST_PHASE="$phase" RALLY_SELFTEST_SESSION="${RALLY_SELFTEST_SESSION:-}" RALLY_SELFTEST_SESSION2="${RALLY_SELFTEST_SESSION2:-}" SELFTEST_REAL_CLAUDE="${SELFTEST_REAL_CLAUDE:-}"); fi
   [ "$sc" = "livelag" ] && extra+=(RALLY_SELFTEST_SESSION="$lsid")
+  [ "$sc" = "livequiet" ] && extra+=(RALLY_SELFTEST_SESSION="$lsid" RALLY_SELFTEST_HISTORY_DELAY_MS=6000)
   [ "$sc" = "soak" ] && extra+=(RALLY_SELFTEST_PHASES="$lastphase" RALLY_SELFTEST_MINUTES="${SOAK_MIN:-40}")
   if [ -n "$phase" ] && [ "$phase" -lt "$lastphase" ]; then pd="$d/phase$phase"; mkdir -p "$pd"; extra+=(RALLY_SELFTEST_KEEPPTY=1); fi
   # the app's own log (RALLY_HOME/app.log), kept per scenario as board.log

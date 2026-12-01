@@ -52,18 +52,18 @@ css_scenarios() {
 }
 js_scenarios() {
   case "$(basename "$1")" in
-    03-panel.js|04-panel-html.js|05-panel-send.js|06-history.js|12-thread.js) echo "detail send reply drafts onerow panelstat livelag";;
+    03-panel.js|04-panel-html.js|05-panel-send.js|06-history.js|12-thread.js) echo "detail send reply drafts onerow panelstat livelag livequiet";;
     13-bangrun.js)                                          echo "bangrun bang bangwait detail";;
     21-reply.js)                                            echo "reply bangwait bangrun send detail";;
     15-attach.js|16-camera.js)                              echo "attach attwait camera detail new";;
     22-whenfree.js|23-later.js)                             echo "whenfree drafts send later startlater";;
     24-newsession.js|25-startlater.js)                      echo "new yaynew agynew startlater";;
-    39-board.js|00-core.js|42-state.js|48-bridge.js)        echo "view detail covered listdock kbd livelag";;
+    39-board.js|00-core.js|42-state.js|48-bridge.js)        echo "view detail covered listdock kbd livelag livequiet";;
     43-askpop.js)                                            echo "askpop askwire askq";;
     51-strip.js|54-pty.js|57-panel-term.js|60-pty-park.js)  echo "term pty panelterm ptycache split close termui termask inputbox";;
     75-keys.js|01-keymap.js|90-help.js|92-keyset.js)        echo "kbd keys keybind qmark";;
     84-diff.js|87-viewer.js|88-review.js)                   echo "review view detail";;
-    78-boot.js|81-palette.js)                               echo "views controls covered palhold away livelag";;
+    78-boot.js|81-palette.js)                               echo "views controls covered palhold away livelag livequiet";;
     92-lanes.js)                                            echo "laneauto view";;
     *)                                                      echo "view detail covered";;
   esac
