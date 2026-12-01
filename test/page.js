@@ -2150,10 +2150,21 @@ try {
   const first = page.histMoved([card.id + '.jsonl']);
   const again = page.histMoved([card.id + '.jsonl']);
   ok('★ follow: the file watch naming the open session\'s transcript reads its conversation at once — not another session\'s file, and not twice in the same moment',
-    other === false && first === true && again === false && asks() === a4 + 1);
+    other === false && first === true && again === 'later' && asks() === a4 + 1);
+  const later = page.timers.filter((x) => /histMovedLater=0;histMovedAt=0;histMoved\(names\)/.test(String(x.f)));
+  const third = page.histMoved([card.id + '.jsonl']);
+  later.forEach((x) => x.f());   // (the state need not have caught up: the file watch is enough)
+  ok('★ follow: a write inside the pace is read once the pace is over — one read for the burst, not none (the turn\'s last message stayed off the panel)',
+    later.length === 1 && later[0].ms > 0 && later[0].ms <= 700 && third === 'later' && asks() === a4 + 2);
   ok('★ follow: the page\'s filesMoved hands the names to it, the 5 s poll decides by the card as the state has it now (not the one the panel was drawn from), and the app sends the first write of a burst without a second\'s wait',
     /histMoved\(ns\)\}/.test(uiScript()) && /setInterval\(\(\)=>\{const oc=histFresh\(\);if\(!oc\)return;/.test(uiScript())
     && /let wait = min\(1\.0, max\(0\.1, 1\.0 - Date\(\)\.timeIntervalSince\(movedLast\)\)\)/.test(fs.readFileSync(path.join(__dirname, '..', 'app', 'Sources', 'Rally', 'Watch.swift'), 'utf8')));
+  {
+    const sw = fs.readFileSync(path.join(__dirname, '..', 'app', 'Sources', 'Rally', 'main.swift'), 'utf8');
+    ok('★ follow: the app reads a session asked for while its read runs once that read is done, instead of dropping it (the page took the older answer for the newer ask)',
+      /if historyInFlight\.contains\(key\) \{ historyAgain\[key\] = hours; return \}/.test(sw)
+      && /if let h = self\.historyAgain\.removeValue\(forKey: key\) \{ self\.readHistory\(agent: agent, session: session, hours: h\) \}/.test(sw));
+  }
 } catch (e) { ok('follow (open conversation) — ' + e.stack.split('\n').slice(0, 3).join(' | '), false); }
 console.log(`\n${pass} passed, ${fail} failed`);
 if (require.main === module) process.exit(fail ? 1 : 0);

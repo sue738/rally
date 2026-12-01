@@ -86,6 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     var lastStateHours = 24                                   // the page's range, for a refresh the app asks for itself
     var statePending: (hours: Int, enrich: Bool, watch: Bool)?
     var historyInFlight = Set<String>()
+    var historyAgain: [String: Int] = [:]                     // asked for while that session's read ran: read after it, at these hours
     var reloadsSinceFinish = 0
     // The board stays running with its window closed, so ⌥⌘K or a relaunch brings it straight back.
     var hotKeyRef: EventHotKeyRef?
@@ -512,6 +513,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         w.log = { [weak self] f in self?.logLine(f) }
         return w
     }()
+    /// One session's conversation for the panel (`rally history`); main thread. A read asked for while it runs follows it.
+    func readHistory(agent: String, session: String, hours: Int) {
+        let key = agent + ":" + session
+        historyInFlight.insert(key)
+        histQueue.async {
+            defer {
+                DispatchQueue.main.async {
+                    self.historyInFlight.remove(key)
+                    if let h = self.historyAgain.removeValue(forKey: key) { self.readHistory(agent: agent, session: session, hours: h) }
+                }
+            }
+            let (out, code) = self.runNodeFast(["history", "--as", agent, "--session", session, "--hours", String(hours)])
+            if code == 0, (try? JSONSerialization.jsonObject(with: Data(out.utf8))) != nil {
+                self.call("window.__kanban.history(\(out))")
+            } else {
+                // through JSON, never a hand-built JS string (a quote in stderr was a SyntaxError)
+                let obj: [String: Any] = ["agent": agent, "session": session, "turns": [],
+                                          "error": L("履歴を読み取れませんでした: ", "Could not read the history: ") + String(out.prefix(200))]
+                if let d = try? JSONSerialization.data(withJSONObject: obj), let j = String(data: d, encoding: .utf8) {
+                    self.call("window.__kanban.history(\(j))")
+                }
+            }
+        }
+    }
+
     /// state and history through the worker once it is warm; as a process per command otherwise, or whenever it does not answer
     func runNodeFast(_ args: [String], timeout: TimeInterval = 60) -> (String, Int32) {
         if ["state", "history"].contains(args.first ?? ""), let w = worker {
@@ -853,24 +879,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             let hours = max(1, min(720, (body["hours"] as? Int) ?? 24))
             let agent = (body["agent"] as? String) ?? ""
             let session = (body["session"] as? String) ?? ""
-            // the open panel polls: never queue a second read behind a slow one
+            // the open panel polls: one read of a session at a time, and one asked for meanwhile goes once that one is
+            // done. Dropped, the last message (written while a read ran) stayed off the panel: the page took the stale
+            // answer for the read it had asked for, and nothing asked again once the session was quiet.
             let key = agent + ":" + session
-            if historyInFlight.contains(key) { return }
-            historyInFlight.insert(key)
-            histQueue.async {
-                defer { DispatchQueue.main.async { self.historyInFlight.remove(key) } }
-                let (out, code) = self.runNodeFast(["history", "--as", agent, "--session", session, "--hours", String(hours)])
-                if code == 0, (try? JSONSerialization.jsonObject(with: Data(out.utf8))) != nil {
-                    self.call("window.__kanban.history(\(out))")
-                } else {
-                    // through JSON, never a hand-built JS string (a quote in stderr was a SyntaxError)
-                    let obj: [String: Any] = ["agent": agent, "session": session, "turns": [],
-                                              "error": L("履歴を読み取れませんでした: ", "Could not read the history: ") + String(out.prefix(200))]
-                    if let d = try? JSONSerialization.data(withJSONObject: obj), let j = String(data: d, encoding: .utf8) {
-                        self.call("window.__kanban.history(\(j))")
-                    }
-                }
-            }
+            if historyInFlight.contains(key) { historyAgain[key] = hours; return }
+            readHistory(agent: agent, session: session, hours: hours)
         case "changes":
             let agent = (body["agent"] as? String) ?? "", session = (body["session"] as? String) ?? ""
             // turn: one turn's change only (lib/turns.js), "last" or its number

@@ -2833,6 +2833,58 @@ console.log('== kept past the window ==');
   process.env.RALLY_SCAN_CACHE = sc;
 }
 
+console.log('== manual lanes read the window, not every transcript ==');
+{
+  // An unfinished session stays however old (timed moves off), without every transcript's events in the scan cache:
+  // 8,300 of them (178 MB) put the resident worker past its memory cap about once a minute, and the panel read cold.
+  const sc = process.env.RALLY_SCAN_CACHE, home0 = process.env.RALLY_HOME;
+  const h = fs.mkdtempSync(path.join(tmp, 'opencards-'));
+  process.env.RALLY_HOME = h;
+  process.env.RALLY_SCAN_CACHE = path.join(h, 'scan-cache.json');
+  try {
+    const cdir = path.join(h, 'claude');
+    const iso = (ms) => new Date(ms).toISOString();
+    const old = Date.now() - 10 * 86400000;
+    const put = (id, lines, at) => { const f = path.join(cdir, '-p', id + '.jsonl'); writeFile(f, lines); fs.utimesSync(f, new Date(at), new Date(at)); return f; };
+    const openId = 'eeeeeeee-0000-0000-0000-000000000001', shotId = 'eeeeeeee-0000-0000-0000-000000000002', newId = 'eeeeeeee-0000-0000-0000-000000000003';
+    put(openId, [mk({ type: 'user', timestamp: iso(old), cwd: '/p', entrypoint: 'cli', message: { role: 'user', content: 'still open' } }),
+      mk({ type: 'assistant', timestamp: iso(old + 600000), cwd: '/p', message: { role: 'assistant', model: 'claude-opus-5-5', content: [{ type: 'text', text: 'your turn' }] } })], old + 600000);
+    const shotF = put(shotId, [mk({ type: 'user', timestamp: iso(old), cwd: '/p', entrypoint: 'cli', message: { role: 'user', content: 'one question' } }),
+      mk({ type: 'assistant', timestamp: iso(old + 5000), cwd: '/p', message: { role: 'assistant', model: 'claude-opus-5-5', content: [{ type: 'text', text: 'one answer' }] } })], old + 5000);
+    const dirs = { claude: cdir, codex: path.join(h, 'nope'), gemini: path.join(h, 'nope'), cursor: path.join(h, 'nope') };
+    const OC = require('../lib/opencards.js');
+    const has = (st, id) => st.cards.find((c) => c.id === id);
+    const first = Board.state({ hours: 1, dirs, alive: false });
+    const stored = OC.read();
+    ok('★ manual lanes, first read: every transcript once, and the open ones are remembered (not the one-shot answer)',
+      !!has(first, openId) && has(first, openId).column === 'answered' && stored.seenAt > 0
+      && Object.keys(stored.byKey).length === 1 && /eeeeeeee-0000-0000-0000-000000000001\.jsonl$/.test(stored.byKey['claude:' + openId]));
+    put(newId, [mk({ type: 'user', timestamp: iso(Date.now() - 60000), cwd: '/p', entrypoint: 'cli', message: { role: 'user', content: 'new' } }),
+      mk({ type: 'assistant', timestamp: iso(Date.now() - 50000), cwd: '/p', message: { role: 'assistant', model: 'claude-opus-5-5', content: [{ type: 'text', text: 'hi' }] } })], Date.now() - 50000);
+    const second = Board.state({ hours: 1, dirs, alive: false });
+    const cache = JSON.parse(fs.readFileSync(process.env.RALLY_SCAN_CACHE, 'utf8'));
+    ok('★ manual lanes, next read: the window and the open cards only — the old card stays, the old idle transcript is not read nor cached',
+      !!has(second, openId) && !!has(second, newId) && !(shotF in cache.files) && Object.keys(cache.files).length === 2);
+    // the board was not looking for a day: what aged out of the window meanwhile is read back to that look
+    const late = put('eeeeeeee-0000-0000-0000-000000000004', [mk({ type: 'user', timestamp: iso(Date.now() - 5 * 3600000), cwd: '/p', entrypoint: 'cli', message: { role: 'user', content: 'asked while away' } }),
+      mk({ type: 'assistant', timestamp: iso(Date.now() - 5 * 3600000 + 600000), cwd: '/p', message: { role: 'assistant', model: 'claude-opus-5-5', content: [{ type: 'text', text: 'waiting for you' }] } })], Date.now() - 5 * 3600000 + 600000);
+    require('../lib/fsx.js').writeJSONAtomic(OC.file(), { seenAt: Date.now() - 86400000, byKey: OC.read().byKey });
+    const back = Board.state({ hours: 1, dirs, alive: false });
+    ok('★ manual lanes: a session that went quiet while no board looked is read back to the last look, and kept',
+      !!has(back, 'eeeeeeee-0000-0000-0000-000000000004') && OC.read().byKey['claude:eeeeeeee-0000-0000-0000-000000000004'] === late);
+    // closed, then opened again from 完了: back in Your Turn, though old
+    const Done = require('../lib/done.js');
+    Done.set({ agent: 'claude', id: openId, wrapup: 'none' });
+    const closed = has(Board.state({ hours: 1, dirs, alive: false }), openId);
+    Done.clear({ agent: 'claude', id: openId });
+    const again = has(Board.state({ hours: 1, dirs, alive: false }), openId);
+    ok('manual lanes: an old card closed stays in 完了, and opened again returns to Your Turn', !!closed && closed.column === 'done' && !!again && again.column === 'answered');
+  } finally {
+    process.env.RALLY_SCAN_CACHE = sc;
+    if (home0 === undefined) delete process.env.RALLY_HOME; else process.env.RALLY_HOME = home0;
+  }
+}
+
 console.log('== board server ==');
 {
   const cdir = path.join(tmp, 'claude-live');
@@ -3392,7 +3444,8 @@ console.log('== board server ==');
             cs[0].column === 'done' && cs[1].column === 'done' && cs[2].column === 'done' && cs[3].column === 'done');
           ok('★ a live session stays on the board past the time window, and an open card (Your Turn, Waiting) until it moves to Completed',
             /c\.column !== 'idle' && \(!lanes\.auto \|\| now - c\.lastT < lanes\.doneH \* 3600000\)/.test(boardSrc())
-            && /sinceMs: lanes\.auto \? now - Math\.max\(hours, lanes\.doneH\) \* 3600000 : undefined/.test(boardSrc()));
+            && /now - \(lanes\.auto \? Math\.max\(hours, lanes\.doneH\) : hours\) \* 3600000/.test(boardSrc())
+            && /sinceMs: open \? OpenCards\.since\(open, windowFrom\) : windowFrom/.test(boardSrc()));
           const D = require('../lib/dispatch.js');
           const f = D.buildCommand({ agent: 'claude', text: 'x', dir: '/tmp', session: '11111111-1111-4111-8111-111111111111', fork: true, worktree: true }).args;
           ok('★ fork: --resume <id> --fork-session (--worktree) -- text', f.join(' ') === '--bg --resume 11111111-1111-4111-8111-111111111111 --fork-session --worktree -- x');
