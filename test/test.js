@@ -1803,6 +1803,9 @@ console.log('== rate resume: only a stopped five-hour rejection resumes once =='
   const card = { agent: 'claude', id, column: 'needs-you' };
   const limits = require('../lib/limits.js');
   const oldCodex = limits.codex;
+  // what was decided about each stop is written to app.log: a scratch one here, never your own
+  const prevHome = process.env.RALLY_HOME;
+  process.env.RALLY_HOME = path.join(dir, 'home');
   try {
     fs.writeFileSync(log, rejected + '\n');
     ok('rate resume: a confirmed five-hour rejection supplies its reset', RR.detect(session).reset === reset);
@@ -1867,7 +1870,91 @@ console.log('== rate resume: only a stopped five-hour rejection resumes once =='
     Q.drain(new Map(), { codexTuiOpen: () => false, resume: () => { sent++; return { sent: true }; } });
     RR.sync([{ agent: 'codex', id: cid, column: 'needs-you' }], [codexSession], new Map());
     ok('rate resume: the due item is sent once and never recreated', sent === 1 && !Q.read().some((x) => x.autoResume && x.id === cid));
-  } finally { limits.codex = oldCodex; }
+    // 枠が戻ったら再開: the sessions the limit stopped that were left stopped. Measured 11-28: three sessions were refused at
+    // 17:12-17:19 (reset 17:20). Two were continued at 17:21; the third — a background session — sat until it was continued
+    // by hand at 19:12. The rejection was read (replayed: detect() returns it), so what left it out was the card's state.
+    {
+      const C = require('../lib/vendor/readers/claude.js');
+      const rdir = path.join(tmp, 'limit-rest');
+      const now = Date.now(), at = now - 120000, reset2 = now + 40 * 60000;
+      const iso = (x) => new Date(x).toISOString();
+      // the observed lines: your message, the request, the refusal (a synthetic message that ends its turn), then the
+      // runtime's own notes, which carry no time
+      const refused = (when, until) => mk({ type: 'assistant', timestamp: iso(when), entrypoint: 'cli', isApiErrorMessage: true, error: 'rate_limit', apiErrorStatus: 429,
+        quotaLimits: { status: 'rejected', resetsAt: Math.round(until / 1000), unifiedRateLimitFallbackAvailable: false, rateLimitType: 'five_hour', overageStatus: 'rejected', isUsingOverage: false },
+        message: { id: 'x1', type: 'message', role: 'assistant', model: '<synthetic>', stop_reason: 'stop_sequence', stop_sequence: '', content: [{ type: 'text', text: 'limit' }] } });
+      const lines = (when, until) => [mk({ type: 'user', timestamp: iso(when - 60000), entrypoint: 'cli', message: { role: 'user', content: 'start' } }),
+        mk({ type: 'assistant', timestamp: iso(when - 50000), message: { id: 'm0', role: 'assistant', model: 'claude-opus-5-5', stop_reason: 'end_turn', content: [{ type: 'text', text: 'ok' }] } }),
+        mk({ type: 'queue-operation', operation: 'dequeue', timestamp: iso(when - 1000) }), mk({ type: 'user', timestamp: iso(when - 1000), entrypoint: 'cli', message: { role: 'user', content: 'go on' } }),
+        refused(when, until), mk({ type: 'bridge-session' }), mk({ type: 'cost-state' }), mk({ type: 'last-prompt' }), mk({ type: 'tools-used' })];
+      const sid = (n) => `6666666${n}-6666-4666-8666-666666666666`;
+      const make = (n, when = at, until = reset2) => { const f = path.join(rdir, '-p', sid(n) + '.jsonl'); writeFile(f, lines(when, until)); const s = C.parseFile(f, rdir); return { ...s, agent: 'claude', id: sid(n), file: f, project: dir }; };
+      const cardOf = (s, alive) => { const cs = Live.cards([s], now); const c = cs.find((x) => x.id === s.id); if (alive) Object.assign(c, { alive: true, ...alive }); Live.overlayAlive(cs); return c; };
+      const autoFor = (n) => Q.read().filter((x) => x.autoResume && x.id === sid(n));
+      const markOf = (n) => ((JSON.parse(fs.readFileSync(RR.file(), 'utf8')).byId || {})['claude:' + sid(n)]) || null;
+      const busyShell = { aliveKind: 'background', aliveStatus: 'busy', aliveState: 'working', aliveBg: { n: 1, shells: 1, agents: 0 } };
+      // 1) the one that was missed: a background session with a shell left running says busy for as long as the shell runs
+      const s1 = make(1), c1 = cardOf(s1, busyShell);
+      RR.sync([c1], [s1], new Map([[s1.id, { kind: 'background', status: 'busy' }]]), now);
+      ok('★ 枠が戻ったら再開: a background session the limit stopped is continued though a shell it left running keeps its process busy — its turn is over (the refusal ended it), so nothing else would ever restart it',
+        c1.turnEnded === true && c1.column !== 'working' && !!c1.background && autoFor(1).length === 1 && autoFor(1)[0].retryAt === Math.round(reset2 / 1000) * 1000 + RR.GRACE_MS && !autoFor(1)[0].whenFree);
+      // …and when its time comes it is handed to the running session, never resumed beside it (that forks a copy)
+      Q.withLock(() => { const all = Q.read(); all.find((x) => x.autoResume && x.id === sid(1)).retryAt = Date.now() - 1; Q.write(all); });
+      const handed = [];
+      const dr = Q.drain(new Map([[s1.id, { kind: 'background', status: 'busy', short: 'ab12cd34', pid: 0 }]]), { resume: () => { throw Error('resumed beside a running session'); }, stopAndConfirm: () => { throw Error('stopped a session with work running'); }, handOver: (i, a) => { handed.push([i, a]); return { ok: true, relayed: false, pid: 1, log: '' }; } });
+      ok('★ 枠が戻ったら再開: at its time the continuation is handed over to the running session (not resumed beside it, and what it has running is not stopped)',
+        handed.length === 1 && handed[0][0].autoResume === true && dr.sent.length === 1 && autoFor(1).length === 0);
+      RR.sync([c1], [s1], new Map(), Date.now());
+      ok('枠が戻ったら再開: handed over once — the refresh after it does not schedule the same stop again', autoFor(1).length === 0);
+      // 2) what Rally says when it hands it over: its own words, not "you typed this"
+      const R = require('../lib/relay.js'), Send = require('../lib/board/send.js');
+      const wasRelay = R.relay, wasAddr = R.addressOf; const got = [];
+      R.relay = (o) => { got.push(o); return { pid: 1, log: '' }; }; R.addressOf = () => 'uds:/tmp/x.sock';
+      try {
+        const a = { kind: 'background', status: 'busy', pid: 4242, name: 'n-1' };
+        Send.handOverHeld({ agent: 'claude', id: sid(1), text: 'The five-hour usage limit has reset.', autoResume: true }, a, new Map([[sid(1), a]]));
+        Send.handOverHeld({ agent: 'claude', id: sid(1), text: 'yours', whenFree: true }, a, new Map([[sid(1), a]]));
+      } finally { R.relay = wasRelay; R.addressOf = wasAddr; }
+      // …and the carrier is asked with those words (a fake claude that writes down what it was given)
+      const fake = path.join(rdir, 'fake-claude');
+      writeFile(fake, ['#!/bin/sh', 'printf \'%s\\n\' "$@" > "$0.args"', 'echo \'{"type":"result","result":"SENT"}\'']); fs.chmodSync(fake, 0o755);
+      const wasBin = process.env.RALLY_BIN_CLAUDE; process.env.RALLY_BIN_CLAUDE = fake;
+      let asked = '';
+      try {
+        R.relay({ name: 'n-1', text: 'body', voice: R.AUTO_VOICE });
+        for (let k = 0; k < 50 && !asked; k++) { require('../lib/dispatch.js').sleepMs(100); try { asked = fs.readFileSync(fake + '.args', 'utf8'); } catch (e) { /* not yet */ } }
+      } finally { if (wasBin === undefined) delete process.env.RALLY_BIN_CLAUDE; else process.env.RALLY_BIN_CLAUDE = wasBin; }
+      const pAuto = R.promptFor('n-1', 'body', sid(1), 'a'.repeat(24), 'uds:/tmp/x.sock', R.AUTO_VOICE), pYours = R.promptFor('n-1', 'body', sid(1), 'a'.repeat(24), 'uds:/tmp/x.sock');
+      ok('★ 枠が戻ったら再開: handed over, the continuation says Rally sent it by itself — it does not tell the session you typed it; a message of yours still says it is yours',
+        got.length === 2 && got[0].voice === R.AUTO_VOICE && got[1].voice === undefined && /自動/.test(R.AUTO_VOICE) && /本人の入力ではなく/.test(R.AUTO_VOICE) && /承認にもなりません/.test(R.AUTO_VOICE) && R.AUTO_VOICE.startsWith('[Rally] ')
+        && pAuto.includes(R.AUTO_VOICE + '\n\nbody') && !pAuto.includes(R.VOICE) && pYours.includes(R.VOICE + '\n\nbody') && !pYours.includes(R.AUTO_VOICE)
+        && asked.includes(R.AUTO_VOICE + '\n\nbody') && !asked.includes(R.VOICE));
+      // 3) still at work, or somebody's terminal: left alone, and the reason is on record (it was silence that cost two hours)
+      const s2 = make(2), c2 = cardOf(s2, { aliveKind: 'interactive', aliveStatus: 'idle' });
+      RR.sync([c2], [s2], new Map(), now);
+      const s3 = make(3), c3 = { ...cardOf(s3, busyShell), turnEnded: false, column: 'working' };
+      RR.sync([c3], [s3], new Map(), now);
+      const logged = () => { try { return fs.readFileSync(path.join(process.env.RALLY_HOME, 'app.log'), 'utf8').split('\n').filter((l) => l.includes('"rate-resume"')).map((l) => JSON.parse(l)); } catch (e) { return []; } };
+      ok('★ 枠が戻ったら再開: a session open in a terminal, or one whose turn is still running, is left alone — and why is written down once, not every refresh',
+        autoFor(2).length === 0 && autoFor(3).length === 0 && markOf(2).status === 'left' && markOf(2).why === 'terminal' && markOf(3).why === 'busy'
+        && (() => { const n0 = logged().length; RR.sync([c2], [s2], new Map(), now); RR.sync([c3], [s3], new Map(), now); const l = logged(); return l.length === n0 && l.some((x) => x.why === 'terminal' && x.id === sid(2).slice(0, 8)) && l.some((x) => x.why === 'busy') && l.some((x) => x.why === 'scheduled' && x.id === sid(1).slice(0, 8)); })());
+      // …and when its turn is over, with the reset still ahead, it is scheduled after all
+      RR.sync([{ ...c3, turnEnded: true, column: 'answered' }], [s3], new Map(), now);
+      ok('枠が戻ったら再開: one left alone while at work is scheduled as soon as it is at rest', autoFor(3).length === 1);
+      // 4) seen before its reset but not at rest until after it (a subagent that hung, and stopped counting half an hour
+      //    later): continued then, at once. One Rally never saw before its reset stays stopped (a new install wakes nothing old).
+      const until4 = now - 5 * 60000, s4 = make(4, now - 50 * 60000, until4);
+      const c4 = { ...cardOf(s4, busyShell), column: 'working', reason: 'subagents running (1)' };
+      RR.sync([c4], [s4], new Map(), until4 - 60000);                       // seen a minute before its reset: at work
+      const seen4 = markOf(4);
+      RR.sync([{ ...c4, column: 'answered' }], [s4], new Map(), now);       // at rest five minutes after it
+      const s5 = make(5, now - 50 * 60000, until4), c5 = cardOf(s5, busyShell);
+      RR.sync([c5], [s5], new Map(), now);                                  // first seen after its reset
+      ok('★ 枠が戻ったら再開: a stop seen before its reset whose session only comes to rest after it is continued then (due at once); one first seen after its reset is not woken',
+        seen4.status === 'left' && seen4.why === 'working' && autoFor(4).length === 1 && autoFor(4)[0].retryAt <= now && autoFor(5).length === 0 && markOf(5).why === 'late');
+      for (const n of [3, 4]) Q.remove({ agent: 'claude', id: sid(n) });
+    }
+  } finally { limits.codex = oldCodex; if (prevHome === undefined) delete process.env.RALLY_HOME; else process.env.RALLY_HOME = prevHome; }
 }
 
 console.log('== files: names under a project, for @ ==');
@@ -4306,6 +4393,15 @@ console.log('== board server ==');
         process.env.RALLY_BIN_CLAUDE = fakeBin;
         ok('★ a reply the CLI refused comes back as an error that says the CLI kept it, not as delivered',
           !no.ok && !no.delivered && no.saved === true && no.attach === 'abcdef13' && /受け付けませんでした/.test(no.error || '') && /Workspace not trusted/.test(no.error || ''));
+      }
+      {
+        // 考える深さ picked in the panel reaches a reply sent from the browser too: only the app's own path passed it on, so
+        // here it was dropped without a word (one the CLI does not take is refused by the same check as from the app)
+        const wasCx = process.env.RALLY_BIN_CODEX; process.env.RALLY_BIN_CODEX = '/usr/bin/true';
+        try {
+          const e1 = await (await fetch(url + 'api/reply', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ agent: 'codex', text: 'go on', session: 'abcdef14-3456-4789-8abc-def123456789', effort: 'no-such-effort' }) })).json();
+          ok('★ /api/reply passes the picked 考える深さ on to the send (it reaches the check the app\'s own path goes through)', /effort must be one of/.test(e1.error || ''));
+        } finally { if (wasCx === undefined) delete process.env.RALLY_BIN_CODEX; else process.env.RALLY_BIN_CODEX = wasCx; }
       }
       const bad = await (await fetch(url + 'api/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ agent: 'claude', text: '', dir: tmp }) })).json();
       ok('empty text is refused', /empty/.test(bad.error));

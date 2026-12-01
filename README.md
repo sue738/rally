@@ -74,7 +74,11 @@ Codex's allowance needs nothing: it is in Codex's own session logs.
 When a personal Claude Code or Codex session stops with an explicit five-hour
 usage-limit error, Rally schedules one continuation in that same session after
 the recorded reset time. Rally must be running to deliver it (closing its window
-is fine). A manual or native continuation cancels the scheduled message. Codex
+is fine). A background session that still has a shell or a subagent running is
+continued too: the message is handed to it as it runs, in Rally's own words. A
+session open in a terminal is left to you. A manual or native continuation
+cancels the scheduled message. `~/.rally/app.log` says what was decided about
+each stop (`"ev":"rate-resume"`). Codex
 also needs a recent allowance record showing that its five-hour window, rather
 than its weekly window, ran out. If the reset time or window cannot be confirmed,
 Rally leaves the session for you to resume yourself.
