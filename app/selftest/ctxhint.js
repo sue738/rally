@@ -1,5 +1,5 @@
 // selftest.sh ctxhint: 長い会話の注意 — past the size set in ⚙ (200k unless changed), one line above the message box says
-// the size and what a read costs, and offers a new session in the same folder; ⚙ changes the size or turns it off; × hides it
+// the size and what it alone costs per exchange, and offers a new session in the same folder; ⚙ changes the size or turns it off; × hides it
 // for that session. Nothing in the message box is held back. Back after the hour its cache is kept, the line says what
 // loading the conversation afresh costs on this model and on the one a step lighter, and its button picks that model in
 // the message box's own menu; the line is swapped in place when the hour passes under an open panel.
@@ -14,13 +14,13 @@ try{
   if(!c)return {ok:true,skipped:'no claude session on the board'};
   panelView='talk';
   // a copy at 260k (a refresh redraws the panel from the board's own card: measured at once)
-  const c2={...c,usage:Object.assign({},c.usage||{},{ctx:260000,model:'claude-opus-5-5',readUsd:0.052})},key=c2.agent+':'+c2.id;
+  const c2={...c,usage:Object.assign({},c.usage||{},{ctx:260000,model:'claude-opus-5-5',exUsd:0.7,exN:5})},key=c2.agent+':'+c2.id;
   ctxHintHidden.delete(key);
   const show=async()=>{openDetail(c2,false,{focus:false});await sleep(150);return $('#mbody .ctxhint')};
   let h=await show();
   const box=$('#mbody .row.msg.tbox');
   out.text=h?h.textContent:'';
-  expect('past 200k the line is there, with the size and a cost',!!h&&/260k/.test(out.text)&&/\$0\.05/.test(out.text));
+  expect('past 200k the line is there, with the size and a cost',!!h&&/260k/.test(out.text)&&/\$0\.70/.test(out.text));
   // the order, not the pixels: in the terminal view the message box (and this line with it) is hidden
   expect('… it sits right above the message box',!!h&&h.nextElementSibling===box);
   if(h&&box&&box.offsetParent){const hr=h.getBoundingClientRect();out.h=Math.round(hr.height);expect('… on one or two lines',hr.height>0&&hr.height<60)}
@@ -56,7 +56,7 @@ try{
   modelPicked.delete(key);
   openDetail(c3,false,{focus:false});await sleep(150);
   h=$('#mbody .ctxhint');out.cold=h?h.textContent:'';
-  expect('back after an hour the line gives both costs',!!h&&h.dataset.k==='cold'&&/opus/.test(out.cold)&&/\$2\.08/.test(out.cold)&&/sonnet/.test(out.cold)&&/\$1\.04/.test(out.cold));
+  expect('back after an hour the line gives the cost, and the lighter model\'s on its button',!!h&&h.dataset.k==='cold'&&/\$2\.08/.test(h.querySelector('.ctxmsg').textContent)&&!!h.querySelector('.ctxlight')&&/sonnet/.test(h.querySelector('.ctxlight').textContent)&&/\$1\.04/.test(h.querySelector('.ctxlight').textContent));
   if(h&&h.offsetParent){out.coldH=Math.round(h.getBoundingClientRect().height);expect('… on no more than three lines',out.coldH>0&&out.coldH<80)}
   const lb=h&&h.querySelector('.ctxlight');if(lb)lb.click();await sleep(50);
   const mb=$('#mbody .msg .mmodel');

@@ -228,10 +228,10 @@ if (api) {
     // 長い会話の注意: one line above the message box past the size set in ⚙ (200k unless changed; 0 = off)
     const hintOf = (pg) => (pg.body().innerHTML.match(/<div class="ctxhint"[^]*?<\/div>/) || [''])[0];
     const pg = runPage();
-    pg.openDetail({ ...card, usage: { ctx: 260000, model: 'claude-opus-5-5', readUsd: 0.052 } });
+    pg.openDetail({ ...card, usage: { ctx: 260000, model: 'claude-opus-5-5', exUsd: 0.7, exN: 5 } });
     const h = hintOf(pg), html = pg.body().innerHTML;
-    ok('★ ctx hint: past 200k a line says the size and what one read costs, offers a new session, and sits above the message box',
-      /260k/.test(h) && /\$0\.052/.test(h) && /class="mini ctxnew"/.test(h) && /class="mini ctxhide"/.test(h) && html.indexOf('class="ctxhint"') < html.indexOf('class="row msg tbox"'));
+    ok('★ ctx hint: past 200k a line says the size and what it alone costs per exchange, offers a new session, and sits above the message box',
+      /260k/.test(h) && /1往復 約 \$0\.70/.test(h) && /直近 5 往復の平均/.test(h) && /class="mini ctxnew"/.test(h) && /class="mini ctxhide"/.test(h) && html.indexOf('class="ctxhint"') < html.indexOf('class="row msg tbox"'));
     pg.openDetail({ ...card, usage: { ctx: 150000, model: 'claude-opus-5-5' } });
     ok('ctx hint: under 200k there is none', !/class="ctxhint"/.test(pg.body().innerHTML));
     pg.openDetail({ ...card, agent: 'codex', usage: { ctx: 260000 } });
@@ -242,23 +242,23 @@ if (api) {
     const low = runPage({ ctxhint: '100000' });
     low.openDetail({ ...card, usage: { ctx: 150000, model: 'claude-unlisted-9' } });
     const lh = hintOf(low);
-    ok('ctx hint: a lower size set in ⚙ shows it sooner; with no read price (an unlisted model) no cost is shown', /150k/.test(lh) && !/\$/.test(lh));
+    ok('ctx hint: a lower size set in ⚙ shows it sooner; with no cost known (an unlisted model) none is shown', /150k/.test(lh) && !/\$/.test(lh) && !/往復/.test(lh));
     // back after the hour the cache is kept: what loading it afresh costs, here and on the model a step lighter
     const cold = { min: 60, usd: 2.08, from: 'opus', lighter: 'sonnet', lighterUsd: 1.04 };
-    const back = { ...card, idleS: 7200, lastT: Date.now() - 7200000, usage: { ctx: 260000, model: 'claude-opus-5-5', readUsd: 0.052, cold } };
+    const back = { ...card, idleS: 7200, lastT: Date.now() - 7200000, usage: { ctx: 260000, model: 'claude-opus-5-5', exUsd: 0.7, exN: 5, cold } };
     const pc = runPage();
     pc.openDetail(back);
     const ch = hintOf(pc);
-    ok('★ ctx hint: back after an hour, the line says what loading the conversation afresh costs on this model and on the lighter one, and offers the lighter one beside the new session',
-      /data-k="cold"/.test(ch) && /260k/.test(ch) && /opus のまま 約 \$2\.08/.test(ch) && /sonnet で 約 \$1\.04/.test(ch) && /class="mini ctxlight" data-m="sonnet"/.test(ch) && /class="mini ctxnew"/.test(ch) && /class="mini ctxhide"/.test(ch));
+    ok('★ ctx hint: back after an hour, the line says the cache is gone and what reading the context again costs, and offers the lighter model with its cost beside the new session',
+      /data-k="cold"/.test(ch) && /キャッシュが消えて、コンテキスト\(260k\)の読み直しで 約 \$2\.08/.test(ch) && /class="mini ctxlight" data-m="sonnet"[^>]*>sonnet なら 約 \$1\.04</.test(ch) && /class="mini ctxnew"/.test(ch) && /class="mini ctxhide"/.test(ch));
     ok('ctx hint: the pieces agree on which line it is', pc.ctxHintKind(back, back.agent + ':' + back.id) === 'cold' && pc.ctxHintKind({ ...back, lastT: Date.now() - 59 * 60000 }, 'claude:x') === 'size' && pc.ctxHintKind({ ...back, lastT: Date.now() - 61 * 60000 }, 'claude:x') === 'cold');
     pc.openDetail({ ...back, idleS: 300, lastT: Date.now() - 300000 });
-    ok('ctx hint: within the hour it is the size line, with no model offered', /data-k="size"/.test(hintOf(pc)) && /\$0\.052/.test(hintOf(pc)) && !/ctxlight/.test(hintOf(pc)));
+    ok('ctx hint: within the hour it is the size line, with no model offered', /data-k="size"/.test(hintOf(pc)) && /\$0\.70/.test(hintOf(pc)) && !/ctxlight/.test(hintOf(pc)));
     pc.openDetail({ ...back, column: 'working' });
     ok('ctx hint: a session at work is not coming back', /data-k="size"/.test(hintOf(pc)));
     pc.openDetail({ ...back, usage: { ...back.usage, model: 'claude-sonnet-5-5', cold: { min: 60, usd: 1.04, from: 'sonnet' } } });
     const sh = hintOf(pc);
-    ok('ctx hint: with no lighter model, the cost alone', /data-k="cold"/.test(sh) && /約 \$1\.04/.test(sh) && !/ctxlight/.test(sh) && !/のまま 約/.test(sh));
+    ok('ctx hint: with no lighter model, the cost alone', /data-k="cold"/.test(sh) && /読み直しで 約 \$1\.04/.test(sh) && !/ctxlight/.test(sh));
     pc.openDetail({ ...back, usage: { ...back.usage, ctx: 150000 } });
     ok('ctx hint: under the size set in ⚙ there is none, an hour on or not', !/class="ctxhint"/.test(pc.body().innerHTML));
     const offc = runPage({ ctxhint: '0' });

@@ -1434,15 +1434,25 @@ console.log('== lanes from the process and from subagents ==');
     ok('★ appended transcript: parsed from where the last read stopped, the session and the card\'s snippets are those of a whole read, at every cut' + (bad.length ? ' — ' + bad.slice(0, 3).join('; ') : ''),
       bad.length === 0 && whole.events.length > 8 && !!lmWhole.usage && lmWhole.usage.turns === 4);
     {
-      // 長い会話の注意's cost: reading the context once at the cache-read price, on a fresh read and on one from the memo
+      // 長い会話の注意's cost: what the length alone costs per exchange — every request of an exchange reads the context from
+      // the cache — as the mean of the last exchanges, on a fresh read and on one from the memo
       const rf = path.join(path.dirname(full), 'read-usd.jsonl');
-      const said = (model) => mk({ type: 'assistant', timestamp: iso(t0), message: { id: 'r1', role: 'assistant', model, stop_reason: 'end_turn', usage: { input_tokens: 5, cache_read_input_tokens: 259995, cache_creation_input_tokens: 0, output_tokens: 7 }, content: [{ type: 'text', text: 'x' }] } });
+      const said = (model, id = 'r1', read = 259995) => mk({ type: 'assistant', timestamp: iso(t0), message: { id, role: 'assistant', model, stop_reason: 'end_turn', usage: { input_tokens: 5, cache_read_input_tokens: read, cache_creation_input_tokens: 0, output_tokens: 7 }, content: [{ type: 'text', text: 'x' }] } });
       writeFile(rf, [u(t0, 'はじめ'), said('claude-opus-5-5')]);
       const r1 = LM.lastMessage({ agent: 'claude', file: rf }), r2 = LM.lastMessage({ agent: 'claude', file: rf });
       writeFile(rf, [u(t0, 'はじめ'), said('claude-unlisted-9')]);
       const r3 = LM.lastMessage({ agent: 'claude', file: rf });
-      ok('★ usage: readUsd is the context read once at the model\'s cache-read price (260k on Opus 5.5 = $0.052), the same from the memo, none for an unlisted model',
-        r1.usage.ctx === 260000 && r1.usage.readUsd === 0.052 && r2.usage.readUsd === 0.052 && r3.usage.readUsd === undefined);
+      ok('★ usage: exUsd is what one exchange read from the cache at the model\'s cache-read price (one request of 260k on Opus 5.5 = $0.052), the same from the memo, none for an unlisted model',
+        r1.usage.ctx === 260000 && r1.usage.exUsd === 0.052 && r1.usage.exN === 1 && r2.usage.exUsd === 0.052 && r3.usage.exUsd === undefined);
+      // two requests in the second exchange (a tool call between them), a message not yet answered after it
+      writeFile(rf, [u(t0, 'はじめ'), said('claude-opus-5-5'), u(t0 + 1000, '次'), said('claude-opus-5-5', 'r2', 100000), said('claude-opus-5-5', 'r2', 100000), said('claude-opus-5-5', 'r3', 100000), u(t0 + 2000, 'まだ')]);
+      const r4 = LM.lastMessage({ agent: 'claude', file: rf });
+      const many = [];
+      for (let k = 0; k < 7; k++) many.push(u(t0 + k * 1000, 'q' + k), said('claude-opus-5-5', 'm' + k, k < 2 ? 5000000 : 100000));
+      writeFile(rf, many);
+      const r5 = LM.lastMessage({ agent: 'claude', file: rf });
+      ok('★ usage: exUsd is the mean over exchanges, each the sum of its requests (one reply written as several entries counted once); a message not yet answered is no exchange; only the last 5 are kept',
+        r4.usage.exUsd === 0.046 && r4.usage.exN === 2 && r5.usage.exUsd === 0.02 && r5.usage.exN === 5);
       // back after the hour: the whole context written again at the 1-hour cache-write price, on this model and on the one a step lighter
       const wrote = (model, split) => mk({ type: 'assistant', timestamp: iso(t0), message: { id: 'w1', role: 'assistant', model, stop_reason: 'end_turn', usage: { input_tokens: 5, cache_read_input_tokens: 0, cache_creation_input_tokens: 259995, ...(split ? { cache_creation: { ephemeral_1h_input_tokens: 259995, ephemeral_5m_input_tokens: 0 } } : {}), output_tokens: 7 }, content: [{ type: 'text', text: 'x' }] } });
       const coldOf = (model, split) => { writeFile(rf, [u(t0, 'はじめ'), wrote(model, split)]); return LM.lastMessage({ agent: 'claude', file: rf }).usage.cold; };
