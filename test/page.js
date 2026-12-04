@@ -1094,7 +1094,7 @@ console.log('== every button is also a command ==');
     let top = '';
     try { api.openDetail({ ...card, agent: 'claude', id: 'rec-1' }); top = api.body().innerHTML; } catch (e) { ok(`recipe pick — ${e.message}`, false); }
     ok('★ おすすめ: right under the message box, left of the model, a pulldown picks model and 深さ by situation (速く安く = haiku・low among them)',
-      /id="mrecipe"/.test(top) && top.indexOf('id="mrecipe"') < top.indexOf('class="mini tflag mmodel"') && /data-m="haiku" data-e="high"/.test(top) && (top.match(/class="modemenu recipemenu"[^]*?<\/div><\/span>/)[0].match(/role="menuitem"/g) || []).length === 5);
+      /id="mrecipe"/.test(top) && top.indexOf('id="mrecipe"') < top.indexOf('class="mini tflag mmodel"') && /data-m="haiku" data-e="high"/.test(top) && (top.match(/class="modemenu recipemenu"[^]*?<\/div><\/span>/)[0].match(/role="menuitem"/g) || []).length === 6);
   } catch (e) { ok(`recipe pick — ${e.message}`, false); }
   try {
     let top = '';
@@ -1126,8 +1126,15 @@ console.log('== every button is also a command ==');
     let top = '';
     try { api.openDetail({ ...card, agent: 'claude', id: 'rec-order' }); top = api.body().innerHTML; } catch (e) { ok(`recipe order — ${e.message}`, false); }
     const order = [...((top.match(/class="modemenu recipemenu"[^]*?<\/div><\/span>/) || [''])[0]).matchAll(/data-m="(\w+)" data-e="(\w+)"/g)].map((m) => m[1] + '・' + m[2]).join(',');
-    ok('★ おすすめ: listed by 精度, highest first', order === 'fable・high,opus・xhigh,opus・medium,sonnet・medium,haiku・high');
+    ok('★ おすすめ: listed by 精度, highest first', order === 'fable・high,opus・xhigh,opus・medium,opus・low,sonnet・medium,haiku・high');
   } catch (e) { ok(`recipe order — ${e.message}`, false); }
+  try {
+    api.openNew(); const nw = api.body().innerHTML;
+    ok('★ 新規: おすすめ is the first choice, above the box (not a row of the settings under it), with ライトな相談 = opus・low among them; the lit one follows the model and 深さ as they stand',
+      nw.indexOf('id="nrecipe"') > 0 && nw.indexOf('id="nrecipe"') < nw.indexOf('class="nscomp"') && nw.indexOf('id="nrecipe"') < nw.indexOf('id="mmeta"')
+      && /\['ライトな相談','opus','low'/.test(uiScript()) && /const on=r\.dataset\.m===m&&r\.dataset\.e===ef;r\.classList\.toggle\('on',on\)/.test(uiScript())
+      && /\.nstart \.nrecipes\{display:grid/.test(uiStyle()));
+  } catch (e) { ok(`start presets — ${e.message}`, false); }
   try {
     api.applyState({ cards: [{ ...card, agent: 'codex', id: 'cx-rec', model: 'gpt-6.1-sol' }], agents: [], hours: 24, collisions: [],
       models: { codex: [{ v: 'gpt-6.1-sol', l: 'GPT-6.1-Sol', d: 'workhorse' }, { v: 'gpt-6-astra', l: 'GPT-6-Astra', d: 'frontier' }, { v: 'gpt-6-luna', l: 'GPT-6-Luna', d: 'fast' }] } });

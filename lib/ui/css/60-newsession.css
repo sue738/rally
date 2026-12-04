@@ -4,6 +4,15 @@
 .nsh{font-size:22px;font-weight:600;letter-spacing:.2px;line-height:1.3}
 .nssub{color:var(--dim);font-size:var(--fs-small);min-height:1.5em;overflow-wrap:anywhere}
 .nssub b{color:var(--fg);font-weight:600}
+/* おすすめ above the box: the first choice of a new session — one press sets the model and 考える深さ (50-misc.css has the bars) */
+.nstart[hidden]{display:none}
+.nstart .nrecipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.nstart .nrecipes button{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0;text-align:left;border-radius:12px;padding:8px 12px;background:var(--card);transition:border-color .12s ease,background .12s ease}
+.nstart .nrecipes button.on{border-color:color-mix(in srgb,var(--info) 60%,var(--line));background:color-mix(in srgb,var(--info) 10%,var(--card));box-shadow:0 0 0 1px color-mix(in srgb,var(--info) 60%,var(--line))}
+.nstart .rhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.nstart .rn{font-size:var(--fs-body);font-weight:600;white-space:nowrap}
+.nstart .nrecipes button .dim{margin-left:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nstart .rwhen{font-size:var(--fs-meta)}
 .nscomp{position:relative;display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 8px 16px;box-shadow:var(--shadow);transition:border-color .15s ease,box-shadow .15s ease}
 .nscomp:focus-within{border-color:color-mix(in srgb,var(--info) 55%,var(--line));box-shadow:var(--shadow),0 0 0 3px color-mix(in srgb,var(--info) 14%,transparent)}
 .nscomp .prompt{position:relative}
