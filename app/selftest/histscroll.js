@@ -53,6 +53,17 @@ try{
   openDetail(c,true);await sleep(200);refresh();await sleep(400);out.afterKeep=Math.round(gap());
   expect('24 px up, a panel redraw and a refresh leave it up (gap '+out.afterKeep+')',out.afterKeep>=16);
 
+  // moved up without a wheel (the scroll bar, ⇞ / ↑ keys): only the pane's scrollTop moves, and a refresh leaves it there
+  await toBottom();h().scrollTop-=400;await sleep(200);refresh();await sleep(400);out.noWheel=Math.round(gap());
+  expect('scrolled up without a wheel (scroll bar, keys), a refresh leaves it up (gap '+out.noWheel+')',out.noWheel>300);
+
+  // up and reading while a message is held (今の作業後に送る): its line redrawn (the session's state moved) is not new to read
+  {const k=c.agent+':'+c.id;
+   await toBottom();wheelUp(400);await sleep(300);
+   wfLocal.set(k,[{key:'local-selftest',text:'あとで送る確認用',at:Date.now(),local:true}]);wfDraw(c);await sleep(400);out.held=Math.round(gap());
+   wfLocal.delete(k);wfDraw(c);
+   expect('scrolled up, a held message drawn at the foot leaves it up (gap '+out.held+')',out.held>300)}
+
   // and following still works: at the bottom, a refresh keeps the newest in view
   await toBottom();refresh();await sleep(500);out.follow=Math.round(gap());
   expect('at the bottom, a refresh follows the newest (gap '+out.follow+')',out.follow<8);
