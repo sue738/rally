@@ -1139,9 +1139,14 @@ console.log('== every button is also a command ==');
     ok('★ 新規: おすすめ stays a row of the settings under the box; the lit one follows the model and 深さ as they stand (it stayed lit after a chip was changed by hand)',
       nw.indexOf('id="nrecipe"') > nw.indexOf('id="mmeta"') && nw.indexOf('id="mmeta"') > nw.indexOf('class="nscomp"')
       && /const on=r\.dataset\.m===m&&r\.dataset\.e===ef;r\.classList\.toggle\('on',on\)/.test(uiScript()));
-    ok('★ 新規: a start picked with 難問 / ライト is for that start — its model and 深さ are not what the next 新規 opens with',
-      /const once=!!body\.dataset\.preset&&body\.dataset\.preset===model\+'\|'\+effort;/.test(uiScript()) && /if\(!once\)\{localStorage\.setItem\('lasteffort\.'\+agent,effort\);localStorage\.setItem\('lastmodel',model\)\}/.test(uiScript())
-      && /delete \$\('#mbody'\)\.dataset\.preset;/.test(uiScript()));
+    {
+      // a Mac that still has what older versions remembered: ＋ 新規 does not open with it, and a start no longer writes it
+      const f = runPage({ lastmodel: 'fable', 'lasteffort.claude': 'max', lastdir: '/Users/me/proj' }), q = (s) => f.document.querySelector(s);
+      f.openNew();
+      ok('★ 新規: ＋ 新規 is the standard start — the model and 深さ open at 既定, not at what the last start used (a remembered fable・max is not picked)',
+        (q('#nmodel').dataset.model || '') === '' && (q('#neffort').dataset.e || '') === ''
+        && !/localStorage\.(getItem|setItem)\('lastmodel'/.test(uiScript()) && !/localStorage\.(getItem|setItem)\('lasteffort\.'/.test(uiScript()) && !/dataset\.preset/.test(uiScript()));
+    }
   } catch (e) { ok(`start presets — ${e.message}`, false); }
   try {
     api.applyState({ cards: [{ ...card, agent: 'codex', id: 'cx-rec', model: 'gpt-6.1-sol' }], agents: [], hours: 24, collisions: [],
