@@ -1443,6 +1443,15 @@ console.log('== lanes from the process and from subagents ==');
       const r3 = LM.lastMessage({ agent: 'claude', file: rf });
       ok('★ usage: readUsd is the context read once at the model\'s cache-read price (260k on Opus 5.5 = $0.052), the same from the memo, none for an unlisted model',
         r1.usage.ctx === 260000 && r1.usage.readUsd === 0.052 && r2.usage.readUsd === 0.052 && r3.usage.readUsd === undefined);
+      // back after the hour: the whole context written again at the 1-hour cache-write price, on this model and on the one a step lighter
+      const wrote = (model, split) => mk({ type: 'assistant', timestamp: iso(t0), message: { id: 'w1', role: 'assistant', model, stop_reason: 'end_turn', usage: { input_tokens: 5, cache_read_input_tokens: 0, cache_creation_input_tokens: 259995, ...(split ? { cache_creation: { ephemeral_1h_input_tokens: 259995, ephemeral_5m_input_tokens: 0 } } : {}), output_tokens: 7 }, content: [{ type: 'text', text: 'x' }] } });
+      const coldOf = (model, split) => { writeFile(rf, [u(t0, 'はじめ'), wrote(model, split)]); return LM.lastMessage({ agent: 'claude', file: rf }).usage.cold; };
+      const co = coldOf('claude-opus-5-5', true), cf = coldOf('claude-fable-5-2', true), cs = coldOf('claude-sonnet-5-5', true), c5 = coldOf('claude-opus-5-5', false);
+      ok('★ usage: cold is the context written again at the 1-hour price (260k on Opus 5.5 = $2.08) with the model a step lighter beside it (Sonnet 5.5 = $1.04; Fable → Opus); Sonnet has none lighter; none when the writes are not the 1-hour kind, or there were none',
+        !!co && co.min === 60 && co.usd === 2.08 && co.from === 'opus' && co.lighter === 'sonnet' && co.lighterUsd === 1.04
+        && !!cf && cf.usd === 4.16 && cf.lighter === 'opus' && cf.lighterUsd === 2.08
+        && !!cs && cs.usd === 1.04 && cs.from === 'sonnet' && cs.lighter === undefined && cs.lighterUsd === undefined
+        && c5 === undefined && r1.usage.cold === undefined);
     }
     // a read that stopped inside a line being written, or a file written anew: not "appended"
     writeFile(inc, all.slice(0, 3));

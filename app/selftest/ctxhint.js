@@ -1,6 +1,8 @@
 // selftest.sh ctxhint: 長い会話の注意 — past the size set in ⚙ (200k unless changed), one line above the message box says
 // the size and what a read costs, and offers a new session in the same folder; ⚙ changes the size or turns it off; × hides it
-// for that session. Nothing in the message box is held back.
+// for that session. Nothing in the message box is held back. Back after the hour its cache is kept, the line says what
+// loading the conversation afresh costs on this model and on the one a step lighter, and its button picks that model in
+// the message box's own menu; the line is swapped in place when the hour passes under an open panel.
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));const bad=[];const out={};
 const expect=(what,cond)=>{if(!cond)bad.push(what)};
 await wait(()=>document.querySelectorAll('section.col .card:not(.skel)').length>0,15000);
@@ -47,6 +49,37 @@ try{
   await wait(()=>panelKey==='new'&&$('#ndir'),3000);
   out.dir=($('#ndir')||{}).value;
   expect('新しいセッション opens 新規 in the same folder',panelKey==='new'&&out.dir===c.project);
+  closeDetail('selftest');
+  // back after an hour: the cost of loading it afresh, here and on the lighter model
+  const cold={min:60,usd:2.08,from:'opus',lighter:'sonnet',lighterUsd:1.04};
+  const c3={...c2,column:'needs-you',idleS:7200,lastT:Date.now()-7200000,usage:{...c2.usage,cold}};
+  modelPicked.delete(key);
+  openDetail(c3,false,{focus:false});await sleep(150);
+  h=$('#mbody .ctxhint');out.cold=h?h.textContent:'';
+  expect('back after an hour the line gives both costs',!!h&&h.dataset.k==='cold'&&/opus/.test(out.cold)&&/\$2\.08/.test(out.cold)&&/sonnet/.test(out.cold)&&/\$1\.04/.test(out.cold));
+  if(h&&h.offsetParent){out.coldH=Math.round(h.getBoundingClientRect().height);expect('… on no more than three lines',out.coldH>0&&out.coldH<80)}
+  const lb=h&&h.querySelector('.ctxlight');if(lb)lb.click();await sleep(50);
+  const mb=$('#mbody .msg .mmodel');
+  out.picked=modelPicked.get(key)||'';out.mbtn=mb?mb.textContent:'';
+  expect('its button picks the lighter model for the next send, as the model menu does',!!lb&&out.picked==='sonnet'&&!!mb&&mb.dataset.model==='sonnet'&&/sonnet/.test(out.mbtn));
+  expect('… and says so, once',!!lb&&lb.disabled&&/sonnet/.test(lb.textContent));
+  openDetail(c3,true);await sleep(150);
+  const lb2=$('#mbody .ctxhint .ctxlight');
+  expect('a redraw keeps the pick and the button\'s state',!!lb2&&lb2.disabled&&modelPicked.get(key)==='sonnet');
+  // the hour passing under an open panel: the line alone is swapped, what is typed stays
+  modelPicked.delete(key);
+  const c4={...c3,idleS:300,lastT:Date.now()-300000};
+  openDetail(c4,false,{focus:false});await sleep(150);
+  const ta=$('#mbody .row.msg.tbox textarea');if(ta)ta.value='書きかけ';
+  expect('within the hour it is the size line',($('#mbody .ctxhint')||{dataset:{}}).dataset.k==='size');
+  ctxHintSync(c3);
+  const h3=$('#mbody .ctxhint'),ta2=$('#mbody .row.msg.tbox textarea');
+  expect('when the hour passes the line is swapped in place',!!h3&&h3.dataset.k==='cold'&&h3.nextElementSibling===$('#mbody .row.msg.tbox')&&document.querySelectorAll('#mbody .ctxhint').length===1);
+  expect('… and the message box is the same one, with what was typed',ta2===ta&&!!ta2&&ta2.value==='書きかけ');
+  const x3=h3&&h3.querySelector('.ctxhide');if(x3)x3.click();await sleep(50);ctxHintSync(c3);
+  expect('× hides this line too, and the swap does not bring it back',!!x3&&!$('#mbody .ctxhint'));
+  ctxHintHidden.delete(key);modelPicked.delete(key);
+  if(ta2)ta2.value='';
   closeDetail('selftest');
 }finally{try{if(saved==null)localStorage.removeItem('ctxhint');else localStorage.setItem('ctxhint',saved)}catch(e){}}
 return {ok:bad.length===0,bad,...out};

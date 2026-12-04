@@ -71,4 +71,6 @@ button.mini.tflag.primary{color:var(--ok)}
 .ctxhint{display:flex;align-items:center;gap:6px;margin:4px 0 2px;padding:4px 8px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:4px;font-size:var(--fs-meta);color:var(--fg)}
 .ctxhint .ctxmsg{flex:1;min-width:0;overflow-wrap:anywhere}
 .ctxhint .ctxhide{padding:0 6px}
+.ctxhint .mini{flex:none}
+.ctxhint .ctxlight.on{opacity:.7;cursor:default}
 #mbody.pterm:has(#mterm.live) .ctxhint{display:none}
