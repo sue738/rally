@@ -1667,6 +1667,32 @@ console.log('== history: built-in commands and compaction ==');
     } finally { fs.rmSync(root2, { recursive: true, force: true }); }
   }
   {
+    // the summary a compaction leaves, as the CLI writes it now: a user line flagged isCompactSummary that may start
+    // with a tag, not "This session is being continued". It was drawn as one of your turns, 10k+ characters to scroll past.
+    const root3 = fs.mkdtempSync(path.join(os.tmpdir(), 'rally-cmd3-'));
+    const f3 = path.join(root3, 's.jsonl');
+    const body = '<artifact-content-authored-by-others/>\nThe summarized conversation included Artifact content.\n\n' + 'Summary line. '.repeat(900);
+    const L3 = [
+      { type: 'user', timestamp: ts(1), message: { role: 'user', content: 'やって' } },
+      { type: 'system', subtype: 'compact_boundary', timestamp: ts(4), content: 'Conversation compacted', compactMetadata: { preTokens: 903000, postTokens: 25000 } },
+      { type: 'attachment', timestamp: ts(4), attachment: { type: 'plan_file_reference' } },
+      { type: 'user', timestamp: ts(5), isCompactSummary: true, message: { role: 'user', content: body } },
+      { type: 'user', timestamp: ts(6), isCompactSummary: true, message: { role: 'user', content: [{ type: 'text', text: 'This session is being continued from a previous conversation. ' + 'x'.repeat(4000) }] } },
+      { type: 'assistant', timestamp: ts(7), message: { role: 'assistant', content: [{ type: 'text', text: '続けます' }] } },
+    ];
+    fs.writeFileSync(f3, L3.map((e) => JSON.stringify(e)).join('\n') + '\n');
+    try {
+      const ts3 = LM.history({ agent: 'claude', id: 'z', file: f3 }).turns;
+      const seq = ts3.map((t) => t.kind + ':' + (t.text || '').slice(0, 40)).join(' | ');
+      const mk = ts3.filter((t) => t.kind === 'mark');
+      ok('★ history: the summary a compaction leaves is not drawn as your turn; it is kept on the 会話を要約しました line, to open there (the leading tag dropped)',
+        seq === 'user:やって | mark:会話を要約しました(903k → 25k) | mark:会話を要約しました | assistant:続けます'
+        && /^The summarized conversation/.test(mk[0].summary || '') && /^This session is being continued/.test(mk[1].summary || ''));
+      const last = LM.lastMessage({ agent: 'claude', id: 'z', file: f3 });
+      ok('★ lastMessage: a compaction\'s summary is not what you last said', !JSON.stringify(last || {}).includes('Summary line.'));
+    } finally { fs.rmSync(root3, { recursive: true, force: true }); }
+  }
+  {
     const reply = { type: 'assistant', message: { id: 'm1', model: 'claude-sonnet-5-5', usage: { input_tokens: 5, cache_read_input_tokens: 936000, output_tokens: 10 } } };
     const cb = { type: 'system', subtype: 'compact_boundary', compactMetadata: { preTokens: 936000, postTokens: 12000 } };
     const u = LM.usageOf([JSON.stringify(reply), JSON.stringify(cb)], 'claude');

@@ -39,7 +39,7 @@ css_scenarios() {
     10-terminal.css|80-panel-term.css)                      echo "term split close termui termcmd panelterm layout";;
     91-controls.css|90-late.css|40-header.css|55-widths.css|00-base.css|25-phone.css) echo "controls layout panelstat onerow uismall";;
     30-prompt.css|32-whenfree.css|33-later.css)             echo "whenfree drafts controls later startlater";;
-    15-panel.css|50-misc.css|20-history.css|45-viewer.css)  echo "panelstat onerow detail controls";;
+    15-panel.css|50-misc.css|20-history.css|45-viewer.css)  echo "panelstat onerow detail controls csum";;
     60-newsession.css)                                      echo "new yaynew agynew startlater";;
     70-list.css|05-board.css)                               echo "listdock layout view";;
     86-askpop.css)                                          echo "askpop";;
@@ -52,7 +52,7 @@ css_scenarios() {
 }
 js_scenarios() {
   case "$(basename "$1")" in
-    03-panel.js|04-panel-html.js|05-panel-send.js|06-history.js|12-thread.js) echo "detail send reply drafts onerow panelstat livelag livequiet";;
+    03-panel.js|04-panel-html.js|05-panel-send.js|06-history.js|12-thread.js) echo "detail send reply drafts onerow panelstat livelag livequiet histscroll csum";;
     13-bangrun.js)                                          echo "bangrun bang bangwait detail";;
     21-reply.js)                                            echo "reply bangwait bangrun send detail";;
     15-attach.js|16-camera.js)                              echo "attach attwait camera detail new";;

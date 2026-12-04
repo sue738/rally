@@ -88,3 +88,12 @@
 .hist .turn.pending[data-st="sending"]{opacity:.8}
 @keyframes echospin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.hist .turn.user[data-st="sending"] .who::before{animation:none}}
+/* /compact's summary: folded on its 会話を要約しました line; the chip opens it */
+.hist details.turn.csum{border-left:0;padding:0;white-space:normal}
+.hist details.csum>summary{cursor:pointer;list-style:none}
+.hist details.csum>summary::-webkit-details-marker{display:none}
+.hist details.csum>summary .csumk{flex:none;padding:0 8px;border:1px solid var(--line);border-radius:999px;transition:background .12s ease}
+.hist details.csum>summary .csumk::before{content:'▸ '}
+.hist details.csum[open]>summary .csumk::before{content:'▾ '}
+.hist details.csum>summary:hover .csumk{background:var(--hover)}
+.hist details.csum>.csumb{white-space:pre-wrap;word-break:break-word;border-left:2px solid var(--line);padding:4px 0 4px 12px;margin:6px 0 2px;color:var(--dim);font-size:var(--fs-small)}
