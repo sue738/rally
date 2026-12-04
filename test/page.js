@@ -224,6 +224,26 @@ if (api) {
     const st2 = (api.body().innerHTML.match(/<div class="mstat"[^]*?<\/div>/) || [''])[0];
     ok('status line: a small context says its size, and no bar or % (the window is not known)', /<span>50k<\/span>/.test(st2) && !/cbar/.test(st2) && /割合は出しません/.test(st2));
   } catch (e) { ok(`status line icons — ${e.message}`, false); }
+  try {
+    // 長い会話の注意: one line above the message box past the size set in ⚙ (200k unless changed; 0 = off)
+    const hintOf = (pg) => (pg.body().innerHTML.match(/<div class="ctxhint"[^]*?<\/div>/) || [''])[0];
+    const pg = runPage();
+    pg.openDetail({ ...card, usage: { ctx: 260000, model: 'claude-opus-5-5', readUsd: 0.052 } });
+    const h = hintOf(pg), html = pg.body().innerHTML;
+    ok('★ ctx hint: past 200k a line says the size and what one read costs, offers a new session, and sits above the message box',
+      /260k/.test(h) && /\$0\.052/.test(h) && /class="mini ctxnew"/.test(h) && /class="mini ctxhide"/.test(h) && html.indexOf('class="ctxhint"') < html.indexOf('class="row msg tbox"'));
+    pg.openDetail({ ...card, usage: { ctx: 150000, model: 'claude-opus-5-5' } });
+    ok('ctx hint: under 200k there is none', !/class="ctxhint"/.test(pg.body().innerHTML));
+    pg.openDetail({ ...card, agent: 'codex', usage: { ctx: 260000 } });
+    ok('ctx hint: only for claude (its cache-read price is the one listed)', !/class="ctxhint"/.test(pg.body().innerHTML));
+    const off = runPage({ ctxhint: '0' });
+    off.openDetail({ ...card, usage: { ctx: 900000, model: 'claude-opus-5-5' } });
+    ok('★ ctx hint: 出さない in ⚙ turns it off', !/class="ctxhint"/.test(off.body().innerHTML));
+    const low = runPage({ ctxhint: '100000' });
+    low.openDetail({ ...card, usage: { ctx: 150000, model: 'claude-unlisted-9' } });
+    const lh = hintOf(low);
+    ok('ctx hint: a lower size set in ⚙ shows it sooner; with no read price (an unlisted model) no cost is shown', /150k/.test(lh) && !/\$/.test(lh));
+  } catch (e) { ok(`ctx hint — ${e.message}`, false); }
   {
     const base = { branch: 'feat/x', base: 'origin/main', onBase: false, worktree: true, ahead: 2, dirty: 0, pushed: true };
     const none = api.prHtml({ ...base, pr: null });

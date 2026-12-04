@@ -67,3 +67,8 @@ button.mini.tflag.primary{color:var(--ok)}
 .limpop .mini{justify-self:start}
 #q{flex:0 1 220px;min-width:110px}
 #limits.tight .lim .dim{display:none}#limits.tighter .dim{display:none}#limits.tightest .limg+.limg{display:none}
+/* 長い会話の注意 (04-panel-html.js ctxHintHtml): one line above the message box, no colour of alarm beyond its edge */
+.ctxhint{display:flex;align-items:center;gap:6px;margin:4px 0 2px;padding:4px 8px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:4px;font-size:var(--fs-meta);color:var(--fg)}
+.ctxhint .ctxmsg{flex:1;min-width:0;overflow-wrap:anywhere}
+.ctxhint .ctxhide{padding:0 6px}
+#mbody.pterm:has(#mterm.live) .ctxhint{display:none}

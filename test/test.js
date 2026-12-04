@@ -1433,6 +1433,17 @@ console.log('== lanes from the process and from subagents ==');
     }
     ok('★ appended transcript: parsed from where the last read stopped, the session and the card\'s snippets are those of a whole read, at every cut' + (bad.length ? ' — ' + bad.slice(0, 3).join('; ') : ''),
       bad.length === 0 && whole.events.length > 8 && !!lmWhole.usage && lmWhole.usage.turns === 4);
+    {
+      // 長い会話の注意's cost: reading the context once at the cache-read price, on a fresh read and on one from the memo
+      const rf = path.join(path.dirname(full), 'read-usd.jsonl');
+      const said = (model) => mk({ type: 'assistant', timestamp: iso(t0), message: { id: 'r1', role: 'assistant', model, stop_reason: 'end_turn', usage: { input_tokens: 5, cache_read_input_tokens: 259995, cache_creation_input_tokens: 0, output_tokens: 7 }, content: [{ type: 'text', text: 'x' }] } });
+      writeFile(rf, [u(t0, 'はじめ'), said('claude-opus-5-5')]);
+      const r1 = LM.lastMessage({ agent: 'claude', file: rf }), r2 = LM.lastMessage({ agent: 'claude', file: rf });
+      writeFile(rf, [u(t0, 'はじめ'), said('claude-unlisted-9')]);
+      const r3 = LM.lastMessage({ agent: 'claude', file: rf });
+      ok('★ usage: readUsd is the context read once at the model\'s cache-read price (260k on Opus 5.5 = $0.052), the same from the memo, none for an unlisted model',
+        r1.usage.ctx === 260000 && r1.usage.readUsd === 0.052 && r2.usage.readUsd === 0.052 && r3.usage.readUsd === undefined);
+    }
     // a read that stopped inside a line being written, or a file written anew: not "appended"
     writeFile(inc, all.slice(0, 3));
     fs.appendFileSync(inc, all[3].slice(0, 10));
@@ -5326,6 +5337,21 @@ process.stdout.write(String(bad));\n`);
       ok('diagnose: the summary lists the unused skills, the complaints and the examples', /expense/.test(md) && /報告が N 文字/.test(md) && /まだ直ってない/.test(md));
       const P = DG.prompt({ days: 14, mdPath: '/a.md', jsonPath: '/a.json', reportPath: '/r.md' });
       ok('diagnose: the session is asked for evidence, not to change settings, and to save its report', /根拠/.test(P) && /変更しない/.test(P) && /\/r\.md/.test(P));
+      // the long-conversation count: requests sent with 200k+ of context, and what you said after the first one
+      const g = path.join(T, 'long.jsonl'), us = (n) => ({ input_tokens: 5, cache_read_input_tokens: n, cache_creation_input_tokens: 0, output_tokens: 10 });
+      fs.writeFileSync(g, [
+        ln({ type: 'user', message: { role: 'user', content: '最初の依頼' } }),
+        ln({ type: 'assistant', message: { id: 'a1', model: 'claude-opus-5-5', usage: us(50000), content: [{ type: 'text', text: 'x' }] } }),
+        ln({ type: 'assistant', message: { id: 'a2', model: 'claude-opus-5-5', usage: us(250000), content: [{ type: 'text', text: 'y' }] } }),
+        ln({ type: 'assistant', message: { id: 'a2', model: 'claude-opus-5-5', usage: us(250000), content: [{ type: 'tool_use', name: 'Bash', input: {} }] } }),
+        ln({ type: 'assistant', isSidechain: true, message: { id: 's1', model: 'claude-opus-5-5', usage: us(300000), content: [{ type: 'text', text: 'z' }] } }),
+        ln({ type: 'user', message: { role: 'user', content: '別の話なんだけど' } }),
+      ].join('\n') + '\n');
+      const lc = DG.countFile(g, 'claude');
+      ok('★ diagnose: requests at 200k+ are counted once each (a reply on several lines is one), a subagent\'s are not, and your words after the first one are counted',
+        lc && lc.reqs === 2 && lc.reqsLong === 1 && lc.humanMsgs === 2 && lc.humanAfterLong === 1);
+      const lmd = DG.markdown({ at: Date.now(), since: Date.now() - 864e5, sum: { sessions: 1, scripted: 0, scriptedUsd: 0, scriptedBy: [], days: 1, humanMsgs: 2, usd: 1, compactions: 0, errors: 0, subagentCalls: 0, reqs: 4, reqsLong: 1, longSessions: 1, humanAfterLong: 1, tools: {}, skills: {}, commands: {}, stopHooks: {}, modes: {}, models: {}, efforts: {}, skillsUnused: [] }, sessions: [] }, '/x.json');
+      ok('diagnose: the summary says how much was sent at 200k+ (so the next diagnosis can be compared)', /文脈 200k 以上で送ったリクエスト 1 \/ 4 回\(25%\)・200k を超えたセッション 1 件・超えてからのあなたの発言 1 件/.test(lmd));
       fs.rmSync(T, { recursive: true, force: true });
     }
     {
