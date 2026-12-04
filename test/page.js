@@ -1129,11 +1129,19 @@ console.log('== every button is also a command ==');
     ok('★ おすすめ: listed by 精度, highest first', order === 'fable・high,opus・xhigh,opus・medium,opus・low,sonnet・medium,haiku・high');
   } catch (e) { ok(`recipe order — ${e.message}`, false); }
   try {
+    const pg = require('../lib/page.js').build();
+    const hdr = pg.slice(pg.indexOf('<header>'), pg.indexOf('</header>'));
+    ok('★ 新規: 難問 and ライト are joined to ＋ 新規 in the header, each opening 新規 with its おすすめ picked (難問・レビュー = fable・high, ライトな相談 = opus・low); an open 新規 takes it without closing',
+      /<span class="newseg"[^>]*><button id="new"/.test(hdr) && /id="newhard" class="newk" data-k="hard"/.test(hdr) && /id="newlight" class="newk" data-k="light"/.test(hdr) && hdr.indexOf('id="new"') < hdr.indexOf('id="newhard"')
+      && /\['難問・レビュー','fable','high','[^']*',5,5,'hard'\]/.test(uiScript()) && /\['ライトな相談','opus','low','[^']*',3\.5,2\.5,'light'\]/.test(uiScript())
+      && /if\(!\(panelOpen\(\)&&panelKey==='new'\)\)toggleNew\(how\|\|\('header '\+kind\)\)/.test(uiScript()));
     api.openNew(); const nw = api.body().innerHTML;
-    ok('★ 新規: おすすめ is the first choice, above the box (not a row of the settings under it), with ライトな相談 = opus・low among them; the lit one follows the model and 深さ as they stand',
-      nw.indexOf('id="nrecipe"') > 0 && nw.indexOf('id="nrecipe"') < nw.indexOf('class="nscomp"') && nw.indexOf('id="nrecipe"') < nw.indexOf('id="mmeta"')
-      && /\['ライトな相談','opus','low'/.test(uiScript()) && /const on=r\.dataset\.m===m&&r\.dataset\.e===ef;r\.classList\.toggle\('on',on\)/.test(uiScript())
-      && /\.nstart \.nrecipes\{display:grid/.test(uiStyle()));
+    ok('★ 新規: おすすめ stays a row of the settings under the box; the lit one follows the model and 深さ as they stand (it stayed lit after a chip was changed by hand)',
+      nw.indexOf('id="nrecipe"') > nw.indexOf('id="mmeta"') && nw.indexOf('id="mmeta"') > nw.indexOf('class="nscomp"')
+      && /const on=r\.dataset\.m===m&&r\.dataset\.e===ef;r\.classList\.toggle\('on',on\)/.test(uiScript()));
+    ok('★ 新規: a start picked with 難問 / ライト is for that start — its model and 深さ are not what the next 新規 opens with',
+      /const once=!!body\.dataset\.preset&&body\.dataset\.preset===model\+'\|'\+effort;/.test(uiScript()) && /if\(!once\)\{localStorage\.setItem\('lasteffort\.'\+agent,effort\);localStorage\.setItem\('lastmodel',model\)\}/.test(uiScript())
+      && /delete \$\('#mbody'\)\.dataset\.preset;/.test(uiScript()));
   } catch (e) { ok(`start presets — ${e.message}`, false); }
   try {
     api.applyState({ cards: [{ ...card, agent: 'codex', id: 'cx-rec', model: 'gpt-6.1-sol' }], agents: [], hours: 24, collisions: [],

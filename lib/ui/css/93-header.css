@@ -1,5 +1,5 @@
 /* The header (2026-11): the allowance on the left; on the right only what is pressed often — the view switch, 残作業,
-   定期実行, ⚙ and ＋ 新規. What the board shows (Completed, 自動実行, カード項目, ライト / ダーク) and the settings are in ⚙.
+   定期実行, ⚙ and ＋ 新規 (with 難問 / ライト joined to it: the same start, with that おすすめ picked). What the board shows (Completed, 自動実行, カード項目, ライト / ダーク) and the settings are in ⚙.
    Words in the UI font, numbers in mono; one height, one kind of quiet button, one filled one (新規). */
 header{font-family:inherit;gap:6px}
 header button,header button.mini{font-family:inherit;font-size:var(--fs-small);font-weight:500;color:var(--dim);padding:0 10px}
@@ -14,6 +14,12 @@ header #setbtn[aria-expanded="true"],header #setbtn.on{background:var(--hover);c
 header #new{margin-left:6px;padding:0 12px;color:var(--info);font-weight:600;background:color-mix(in srgb,var(--info) 14%,transparent)}
 header #new:hover{color:var(--info);background:color-mix(in srgb,var(--info) 22%,transparent)}
 header #new .kk{margin-left:2px}
+header .newseg{display:inline-flex;align-items:center;gap:1px;margin-left:6px}
+header .newseg #new{margin-left:0;border-radius:var(--ctl-r) 0 0 var(--ctl-r)}
+header .newseg .newk{border-radius:0;padding:0 10px;color:var(--info);background:color-mix(in srgb,var(--info) 8%,transparent)}
+header .newseg .newk:last-child{border-radius:0 var(--ctl-r) var(--ctl-r) 0}
+header .newseg .newk:hover{color:var(--info);background:color-mix(in srgb,var(--info) 22%,transparent)}
+header .newseg .newk.on{color:var(--fg);background:color-mix(in srgb,var(--info) 30%,transparent)}
 
 /* ⚙: sections (表示 / 設定 / ヘルプ); a switch row says on / off at its right edge */
 .modemenu.setmenu{min-width:290px;max-width:340px;padding:6px;max-height:calc(100vh - 60px);overflow-y:auto}
