@@ -7,9 +7,9 @@
 cask "rally" do
   arch arm: "arm64", intel: "x86_64"
 
-  version "0.0.24"
-  sha256 arm:   "687db463de6b63ab0e7f1f0198c91a8aef80386144cbbe376d6b616a64fc98ad",
-         intel: "6274fd2298b0b340db788be823b2d4a21bc713ef8c0e262fe0da5d008a5c7fb6"
+  version "0.0.25"
+  sha256 arm:   "bb77d97e00749976cfe57dd2833444b1c16e159261424f36380fd904e3ac1e7a",
+         intel: "3f4f82760f4004e6ca04db859db159e76ca1b2a0d85b4da6767e411fc9aa54cd"
 
   url "https://github.com/sue738/rally/releases/download/v#{version}/Rally-#{version}-#{arch}.dmg"
   name "Rally"
