@@ -106,3 +106,12 @@ header #pendall.on,header #new.on{color:var(--fg);background:var(--hover)}
 #viewer .vturn button:disabled{opacity:.35;cursor:default;background:transparent}
 #viewer .vtn{font-variant-numeric:tabular-nums;color:var(--fg)}
 #viewer .vturnmeta .vtsaid{color:var(--fg);font-size:var(--fs-small);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* a CSV file as a table: header held while scrolling, numbers to the right, long cells wrap */
+#viewer .vcsv{overflow:auto;max-height:calc(100% - 60px)}
+#viewer .vcsv table{border-collapse:separate;border-spacing:0;font-size:var(--fs-small);min-width:50%}
+#viewer .vcsv th,#viewer .vcsv td{padding:6px 14px;text-align:left;vertical-align:top;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);max-width:32em;overflow-wrap:anywhere}
+#viewer .vcsv th{position:sticky;top:0;z-index:1;background:var(--term-bg);font-weight:700;white-space:nowrap;border-bottom:2px solid var(--line)}
+#viewer .vcsv tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--fg) 3%,transparent)}
+#viewer .vcsv tbody tr:hover td{background:var(--hover)}
+#viewer .vcsv .num{text-align:right;font-variant-numeric:tabular-nums}
+#viewer .vcsv+.vmeta{margin:10px 0 0}
