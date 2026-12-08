@@ -16,3 +16,4 @@
 #fwd .fwn{display:flex;gap:6px;align-items:center;color:var(--dim);font-size:var(--fs-small)}
 #fwd .fwh,#fwd .fwt,#fwd .fwq,#fwd .fwn{flex:none}
 #fwd .fwl{flex:1 1 auto}
+.hist .turn .ecancel{background:none;border:0;color:var(--dim);cursor:pointer;font:inherit;font-size:var(--fs-small);padding:0 4px;margin-left:6px;border-radius:4px;text-decoration:underline}.hist .turn .ecancel:hover{color:var(--info)}
