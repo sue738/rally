@@ -1025,6 +1025,12 @@ console.log('== every button is also a command ==');
       && /setTimeout\(\(\)=>echoLate\(k,e\),ECHO_SENT_LATE_MS\)/.test(uiScript()) && /not in the record after sending: /.test(uiScript()) && /if\(c&&c\.queued&&Date\.now\(\)-e\.at<ECHO_KEEP_MS\)/.test(uiScript()));
   } catch (e) { ok(`send log — ${e.message}`, false); }
   try {
+    const u = uiScript();
+    ok('★ 送信の取り消し: typed words missing from the terminal screen after 30 s are not shown as 届きます, a 取り消す button clears the input box, and /mcp menus count as a question on screen',
+      /lost=!!tp&&!tp\.gone&&Date\.now\(\)-e\.at>=ECHO_LATE_MS&&!ptyScreenHas\(tp,e\.text\)/.test(u) && /function echoCancel\(d\)/.test(u)
+      && /data:'\\x15'/.test(u) && /Manage MCP servers\|Enter to select/.test(u));
+  } catch (e) { ok(`send cancel — ${e.message}`, false); }
+  try {
     // typed with an image: Claude Code records "[Image #1] <the words> 添付ファイル…:\n-" (the path became the image)
     const k = card.agent + ':' + card.id, at = Date.now() - 5000;
     api.sentEchoes.set(k, [{ text: 'こうしてみた\n\n添付ファイル(このパスを読んでください):\n- /Users/x/.rally/attachments/a.png', at, who: '端末に入力' }]);
