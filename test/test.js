@@ -1318,6 +1318,21 @@ console.log('== lanes from the process and from subagents ==');
     const ev = require('../lib/vendor/readers/claude.js').parseFile(f, dir).events;
     ok('★ reader: a background launch carries its task id, its end (with a <status>) the same id; a Monitor event is not an end',
       ev.some((e) => e.bgTask === 'bgA') && ev.filter((e) => e.taskDone).map((e) => e.taskDone).join() === 'bgA' && Live.bgWaiting(ev) === false && Live.bgWaiting(ev.slice(0, -1)) === true);
+    // the notice Claude Code puts before the block, and several blocks in one line (a subagent stayed "running" for 30 min)
+    {
+      const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'rally-notif-')), f2 = path.join(dir2, 'pre.jsonl');
+      const note = '[SYSTEM NOTIFICATION - NOT USER INPUT]\nThis is an automated background-task event.\n\n<task-notification>\n<task-id>bgP</task-id>\n<status>completed</status>\n</task-notification>\n\n<task-notification>\n<task-id>bgQ</task-id>\n<status>completed</status>\n</task-notification>';
+      fs.writeFileSync(f2, [
+        { type: 'assistant', timestamp: T(30), message: { role: 'assistant', content: [{ type: 'tool_use', id: 'tuP', name: 'Bash', input: { command: 'sleep 9', run_in_background: true } }, { type: 'tool_use', id: 'tuQ', name: 'Bash', input: { command: 'sleep 9', run_in_background: true } }] } },
+        { type: 'user', timestamp: T(29), toolUseResult: { backgroundTaskId: 'bgP' }, message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'tuP', content: 'ok' }] } },
+        { type: 'user', timestamp: T(28), toolUseResult: { backgroundTaskId: 'bgQ' }, message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'tuQ', content: 'ok' }] } },
+        { type: 'user', timestamp: T(5), isMeta: true, origin: { kind: 'task-notification' }, message: { role: 'user', content: note } },
+      ].map((x) => JSON.stringify(x)).join('\n') + '\n');
+      const ev2 = require('../lib/vendor/readers/claude.js').parseFile(f2, dir2).events;
+      ok('★ reader: a task end behind a [SYSTEM NOTIFICATION] notice, with two blocks in one line, closes both tasks',
+        Live.bgWaiting(ev2) === false && Live.bgWaiting(ev2.slice(0, -1)) === true);
+      fs.rmSync(dir2, { recursive: true, force: true });
+    }
     fs.rmSync(dir, { recursive: true, force: true });
   }
   ok('★ parent card carries subagents {total, running}; one unfinished 3h ago is not running',
