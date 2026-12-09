@@ -91,7 +91,7 @@ function runPage(saved = {}) {
   };
   const names = Object.keys(scope);
   // `return` the page's own functions so they can be called from here.
-  const body = src + '\n;return {ctxHintKind, newStandard, newPreset, ptyInputBox, ptyInputHas, mdRender, bangCmd, bangMark, sentEchoes, echoRestore, yourOrderSet, effortDefault, yourSorted: () => yourSort(live.cards), laneLocalSet, live: () => live, dlgParse, dlgSeen, askHtml, ptyFixKind, toggleNew, syncPanelBtns, openFirstPanel: () => { openedFirst = false; openFirst(); }, histReconcile, thinkState, palItems, unreadReplies, unreadChip, seenBaseline, awayGroups, awayLine, fwdTargets, seenMapRef: () => seenMap, seenARef: () => seenA, echoTyped, unreadFromOf, isUnread, unreadShown, markSeen, unreadCount, unreadAllRead, seenBase: () => seenBase, histAsk, histPut, histFollow, histMoved, histFresh, histAnswered, histCache, histTouch, clock, matchQuery, searchSuggest, flash, copyId, wfHeldOf, wfLocal, wfSend, wfBusy, wfTypeCodexHeld, wfClaimed, moreChips, etaLabel, etaChip, etaSettle, etaTaskChip, prHtml, hist: document.querySelector(\'#mhist\'), body: () => document.querySelector(\'#mbody\'), openDetail, openNew, openPendingAll, pendCounts, wipStart, jobsHtml, whenNext, renderHistory, applyState, render, reasonJa, applyTheme, pendLine, echoSent, sentEchoes, historyHtml, cardSig, thinkState, resumeCell, fuzzy, openPalette, closePalette, arrivals, stuckText, kidsPlan, mdRender, diffRender, diffLines, reviewMessage, openChanges, notesOf, sendNotes, noteHere, renderChangesFor: (j) => window.__kanban.changes(j), linkify, askHtml, qAnswers, qPick, permAnswer, modelVer, famVersions, autoHue, topicKey, parseQuery, matchQuery, flipDeltas, prArrived, prNumOf, qerrText, notifyBar, PAL_ACTIONS, clicks: document.clicks, prMergeable, prFinish, prFinished, prDone, wtHtml, wtNote, wtPost, pendAct, dispatch, pendingToasts, dispatched: (r) => window.__kanban.dispatched(r), startPaneCmd, newState: () => newRun, pendingNewOf: () => pendingNew, panel: () => panelKey, togglePanel, closeDetail, sel: () => sel, setSel: (k) => { sel = k; }, openFor: () => openFor, boardView: () => boardView, setView, VIEWS, cshow, setCardShow, CARD_FIELDS, CHIP_FIELDS, chipOrder, setCardOrder, orderedChips, cardShowOpen, ptys, ptyEnded, kanban: window.__kanban, sentEchoes, panelView: () => panelView, panelPrefSet, ptyUnpark, setFn: (n, f) => { eval(n + \' = f\'); }, bgNote, bgPopOpen, bgStopTasks, bgPopRefresh, win: window, mountPanelTerm, takeoverWhy, KM_DEFS, KM_GROUPS, KM_PRESETS, kmCanon, kmAct, kmBad, kmSet, kmReset, kmResetAll, kmPreset, kmPresetNow, kmLoad, kmParse, kmKey, kmL, kmLabel, kmText, kmOver: () => kmOver, SHORTCUTS, drawHelp, openKeys, keyDraw, kmCapKey, keyCap: () => keyCap, setKeyCap: (v) => { keyCap = v; }, openViewer, viewEdit, viewSave, viewEditable, viewerNow: () => viewer, startsDraw, startsRowHtml, startsDraft, startsAnswered, startsNotices, laterChip, laterSet, laterOf, laterAt, NEW_LATER, newLaterSync, provisionalCard, detailMetaHtml, draftGet, draftSet};';
+  const body = src + '\n;return {modelSwitchState, ctxHintKind, newStandard, newPreset, ptyInputBox, ptyInputHas, mdRender, bangCmd, bangMark, sentEchoes, echoRestore, yourOrderSet, effortDefault, yourSorted: () => yourSort(live.cards), laneLocalSet, live: () => live, dlgParse, dlgSeen, askHtml, ptyFixKind, toggleNew, syncPanelBtns, openFirstPanel: () => { openedFirst = false; openFirst(); }, histReconcile, thinkState, palItems, unreadReplies, unreadChip, seenBaseline, awayGroups, awayLine, fwdTargets, seenMapRef: () => seenMap, seenARef: () => seenA, echoTyped, unreadFromOf, isUnread, unreadShown, markSeen, unreadCount, unreadAllRead, seenBase: () => seenBase, histAsk, histPut, histFollow, histMoved, histFresh, histAnswered, histCache, histTouch, clock, matchQuery, searchSuggest, flash, copyId, wfHeldOf, wfLocal, wfSend, wfBusy, wfTypeCodexHeld, wfClaimed, moreChips, etaLabel, etaChip, etaSettle, etaTaskChip, prHtml, hist: document.querySelector(\'#mhist\'), body: () => document.querySelector(\'#mbody\'), openDetail, openNew, openPendingAll, pendCounts, wipStart, jobsHtml, whenNext, renderHistory, applyState, render, reasonJa, applyTheme, pendLine, echoSent, sentEchoes, historyHtml, cardSig, thinkState, resumeCell, fuzzy, openPalette, closePalette, arrivals, stuckText, kidsPlan, mdRender, diffRender, diffLines, reviewMessage, openChanges, notesOf, sendNotes, noteHere, renderChangesFor: (j) => window.__kanban.changes(j), linkify, askHtml, qAnswers, qPick, permAnswer, modelVer, famVersions, autoHue, topicKey, parseQuery, matchQuery, flipDeltas, prArrived, prNumOf, qerrText, notifyBar, PAL_ACTIONS, clicks: document.clicks, prMergeable, prFinish, prFinished, prDone, wtHtml, wtNote, wtPost, pendAct, dispatch, pendingToasts, dispatched: (r) => window.__kanban.dispatched(r), startPaneCmd, newState: () => newRun, pendingNewOf: () => pendingNew, panel: () => panelKey, togglePanel, closeDetail, sel: () => sel, setSel: (k) => { sel = k; }, openFor: () => openFor, boardView: () => boardView, setView, VIEWS, cshow, setCardShow, CARD_FIELDS, CHIP_FIELDS, chipOrder, setCardOrder, orderedChips, cardShowOpen, ptys, ptyEnded, kanban: window.__kanban, sentEchoes, panelView: () => panelView, panelPrefSet, ptyUnpark, setFn: (n, f) => { eval(n + \' = f\'); }, bgNote, bgPopOpen, bgStopTasks, bgPopRefresh, win: window, mountPanelTerm, takeoverWhy, KM_DEFS, KM_GROUPS, KM_PRESETS, kmCanon, kmAct, kmBad, kmSet, kmReset, kmResetAll, kmPreset, kmPresetNow, kmLoad, kmParse, kmKey, kmL, kmLabel, kmText, kmOver: () => kmOver, SHORTCUTS, drawHelp, openKeys, keyDraw, kmCapKey, keyCap: () => keyCap, setKeyCap: (v) => { keyCap = v; }, openViewer, viewEdit, viewSave, viewEditable, viewerNow: () => viewer, startsDraw, startsRowHtml, startsDraft, startsAnswered, startsNotices, laterChip, laterSet, laterOf, laterAt, NEW_LATER, newLaterSync, provisionalCard, detailMetaHtml, draftGet, draftSet};';
   const fn = new Function(...names, body);
   // a key press as the board's own listeners get it, in the order they were added
   const key = (k) => {
@@ -1086,6 +1086,18 @@ console.log('== every button is also a command ==');
       && api.ptyInputBox(screen(1)).text==='以前の会話に見える文' && api.ptyInputHas(screen(1),'以前の会話に見える文')===true);
   } catch (e) { ok(`input cursor — ${e.message}`, false); }
   try {
+    // /model from the model menu: what the terminal says after it was typed (panelModel waits on this before the message)
+    const scr = (lines) => ({ xt: { rows: lines.length, buffer: { active: { baseY: 0, length: lines.length, getLine: (i) => ({ translateToString: () => lines[i] }) } } } });
+    const ask = ['  Switch model?', '  Your next response will be slower and use more tokens', '  This conversation is cached for the current model. Switching to Opus 5.5 means the full history gets re-read.'];
+    const yes = scr([...ask, '  ❯ 1. Yes, switch to Opus 5.5', '    2. No, go back', '  Enter to confirm · Esc to cancel']);
+    const no = scr([...ask, '    1. Yes, switch to Opus 5.5', '  ❯ 2. No, go back', '  Enter to confirm · Esc to cancel']);
+    const other = scr(['  Do you want to proceed?', '  ❯ 1. Yes', '    2. No']);
+    const set = scr(['❯ /model opus', '  ⎿  Set model to Opus 5.5 and saved as your default for new sessions', '❯ ']);
+    ok('★ /model: its cache question with 1. Yes picked is answered; picked No or another question stops; "Set model to" is switched, an old one is not',
+      api.modelSwitchState(scr(['❯ ']), 0) === null && api.modelSwitchState(yes, 0) === 'confirm' && api.modelSwitchState(no, 0) === 'ask'
+      && api.modelSwitchState(other, 0) === 'ask' && api.modelSwitchState(set, 0) === 'set' && api.modelSwitchState(set, 1) === null);
+  } catch (e) { ok(`model switch state — ${e.message}`, false); }
+  try {
     ok('★ 端末に入力: while the words stay in the input box, Enter is pressed again up to 4 times with growing waits, then you are told',
       /const PTY_ENTER_RETRY=\[1500,3000,5000,8000\]/.test(uiScript()) && /if\(q\.gone\|\|!ptyInputHas\(q,text\)\)return;/.test(uiScript()) && /ターミナルの入力欄に文が残っています/.test(uiScript()));
   } catch (e) { ok(`enter retry — ${e.message}`, false); }
@@ -1784,6 +1796,39 @@ console.log('== today\'s features, by what they do ==');
       try { tf(false); } catch (e) { /* none */ }
       ok('★ drafts: a message for the app\'s own terminal that was never typed: back in the box, its 端末に入力 echo gone',
         echoed && box().value === '端末へのことば' && !(api.sentEchoes.get(c1.agent + ':' + c1.id) || []).some((e) => e.text === '端末へのことば'));
+    }
+    {
+      // a model picked for a running claude: /model first, the message only once it has switched (12-09: typed 0.9 s
+      // after /model it went into Claude Code's "Switch model?" question and was lost)
+      const cm = { ...c1, alive: true, aliveKind: 'background', model: 'sonnet' };
+      const run = () => {
+        const h = harness(); h.api.applyState({ ...state, cards: [cm, c2] });
+        const mb = h.api.body(), q1 = mb.querySelector, mm = { dataset: { model: '' }, textContent: '' };
+        mb.querySelector = (s) => (s === '.msg .mmodel' ? mm : q1(s));
+        const calls = [], typed = [];let fin = null;
+        h.api.setFn('panelModel', (c, m, f) => { calls.push(m); fin = f; return true; });
+        h.api.setFn('panelTypeMsg', (c, text, f) => { typed.push(text); if (f) f(true); return true; });
+        h.api.openDetail(cm); mm.dataset.model = 'opus'; h.box().value = 'モデルを替えて送る';
+        return { ...h, mm, calls, typed, fin: (v) => fin(v) };
+      };
+      {
+        const r = run();
+        r.enter(r.box()); r.enter(r.box());
+        const waiting = r.calls.join() === 'opus' && !r.typed.length && r.box().value === 'モデルを替えて送る';
+        r.fin(true);
+        r.enter(r.box());
+        ok('★ model: /model once (a second Enter meanwhile waits), the message stays in the box until it has switched, then goes once',
+          waiting && cm.model === 'opus' && r.mm.dataset.model === '' && r.typed.join() === 'モデルを替えて送る' && r.calls.length === 1);
+      }
+      cm.model = 'sonnet';
+      {
+        const r = run();
+        r.enter(r.box()); r.fin(false);
+        const kept = !r.typed.length && r.box().value === 'モデルを替えて送る' && r.mm.dataset.model === 'opus';
+        r.enter(r.box());
+        ok('★ model: not switched (another question, no "Set model to") → nothing typed, the words and the pick stay; Enter tries /model again',
+          kept && r.calls.length === 2 && !r.typed.length);
+      }
     }
     {
       // 今の作業後に送る on, a busy session: a !command is never held as words (typed later, it would run)
