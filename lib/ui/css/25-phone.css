@@ -17,6 +17,5 @@ header #new,header .newseg{margin-left:auto}.card .run{padding:8px 12px}.card in
 .card .kidn{margin-left:6px;font-size:var(--fs-micro);padding:0 6px;border-radius:999px;color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
 .card .kind{font-size:var(--fs-micro);font-weight:600;padding:0 6px;border-radius:999px;margin-right:6px}
 .card .kind.k-block{color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
-.card .kind.k-ans{color:var(--info);background:color-mix(in srgb,var(--info) 12%,transparent)}
 .mnote.queued .qerr{color:var(--bad);font-size:var(--fs-small);margin-top:4px}
 .card .queued.bad{color:var(--bad)}

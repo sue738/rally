@@ -169,7 +169,7 @@ header #jobsbtn.on{color:var(--fg);background:var(--hover)}
 .card .cgoal{flex:none;color:var(--info);font-size:var(--fs-micro);white-space:nowrap;max-width:14em;overflow:hidden;text-overflow:ellipsis}
 .card .cgoal.met{color:var(--dim)}
 .card .cxt{flex:none;color:var(--dim);font-size:var(--fs-micro);white-space:nowrap}
-.card .rcchip{flex:none;font-size:var(--fs-micro);white-space:nowrap;border-radius:3px;padding:0 4px;line-height:1.5;font-family:inherit;background:none;cursor:pointer}
+.card .rcchip{flex:none;min-height:20px;display:inline-flex;align-items:center;font-size:var(--fs-micro);white-space:nowrap;border-radius:3px;padding:0 4px;line-height:1.5;font-family:inherit;background:none;cursor:pointer}
 .card .rcchip.on{color:var(--info);border:1px solid currentColor}
 .card .rcchip.off{color:var(--dim);border:1px dashed currentColor}
 .card .rcchip.lost{color:var(--warn);border:1px dashed currentColor}
