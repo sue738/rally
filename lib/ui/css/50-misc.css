@@ -169,6 +169,11 @@ header #jobsbtn.on{color:var(--fg);background:var(--hover)}
 .card .cgoal{flex:none;color:var(--info);font-size:var(--fs-micro);white-space:nowrap;max-width:14em;overflow:hidden;text-overflow:ellipsis}
 .card .cgoal.met{color:var(--dim)}
 .card .cxt{flex:none;color:var(--dim);font-size:var(--fs-micro);white-space:nowrap}
+.card .rcchip{flex:none;font-size:var(--fs-micro);white-space:nowrap;border-radius:3px;padding:0 4px;line-height:1.5}
+.card .rcchip.on{color:var(--info);border:1px solid currentColor}
+.card button.rcchip{font-family:inherit;background:none;cursor:pointer;color:var(--dim);border:1px dashed currentColor}
+.card button.rcchip.lost{color:var(--warn)}
+.card button.rcchip:hover{color:var(--info);border-style:solid}
 .card .eta,#mmeta .eta{flex:none;color:var(--info);font-size:var(--fs-micro);font-variant-numeric:tabular-nums;white-space:nowrap}
 .card .eta.over,#mmeta .eta.over{color:var(--warn)}
 #mmeta .mi.eta{font-size:var(--fs-small)}

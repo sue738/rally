@@ -858,6 +858,22 @@ console.log('== every button is also a command ==');
   const armed = clickOf('PR: マージして片付け…');
   ok('★ palette: マージして片付け only arms (one press), and an armed one is not pressed again', armed.length === 1 && /palArm\(sel\)\{return \(\)=>\{const b=\$\(sel\);if\(!b\|\|b\.disabled\)return;if\(!b\.classList\.contains\('arm'\)\)b\.click\(\)/.test(uiScript()));
   try {
+    const base = { ...card, agent: 'claude', id: 'rc-1', alive: true, aliveKind: 'background' };
+    const on = api.moreChips({ ...base, aliveRc: true }).join('|');
+    const off = api.moreChips({ ...base, aliveRc: false }).join('|');
+    const lost = api.moreChips({ ...base, alive: false, rcLost: true }).join('|');
+    const unknown = api.moreChips({ ...base, aliveRc: null }).join('|');
+    const codex = api.moreChips({ ...base, agent: 'codex', aliveRc: false }).join('|');
+    api.setCardShow('rc', false);
+    const hidden = api.moreChips({ ...base, aliveRc: false }).join('|');
+    api.setCardShow('rc', true);
+    ok('★ RC: the card says whether Remote Control is on (RC), offers to turn it on (RC オフ) or bring it back (RC 復帰); says nothing when unknown, for codex, or when the field is off',
+      /rcchip on[^>]*>RC</.test(on) && !/data-rc/.test(on)
+      && /data-rc="on"[^>]*data-k="claude:rc-1"/.test(off) && /RC オフ/.test(off)
+      && /data-rc="resume"/.test(lost) && /RC 復帰/.test(lost)
+      && !/rcchip/.test(unknown) && !/rcchip/.test(codex) && !/rcchip/.test(hidden));
+  } catch (e) { ok(`RC chip — ${e.message}`, false); }
+  try {
     const c2 = { ...card, humanTurns: 12, toolCalls: 340, firstT: Date.now() - 3 * 3600000, permMode: 'acceptEdits', alive: true, aliveKind: 'background' };
     const before = api.moreChips(c2).length;
     for (const k of ['turns', 'tools', 'age', 'perm', 'where']) api.setCardShow(k, true);

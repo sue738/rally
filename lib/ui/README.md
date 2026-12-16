@@ -51,6 +51,7 @@ The files are split by feature, but they are not modules:
 | `39-board.js` | lane drag and drop, `render` / `renderLanes`, the emptied wide panel (`renderDempty`) |
 | `42-state.js` | transports (`post`), copy buttons, permission answers, limits, arrivals and notifications, colours, `applyState`, the notifications bar |
 | `45-wtsetup.js` | worktree setup (`lib/wtsetup.js`) in the compose form |
+| `46-rc.js` | the card's RC chip (00-core.js `rcChip`): ‹RC オフ› runs `/remote-control` in the session's terminal, ‹RC 復帰› resumes a session that had Remote Control before a restart |
 | `48-bridge.js` | made / prompt rendering, `window.__kanban` bridge, `load`, `dispatch`, a new session followed until its card shows |
 | `49-bgtasks.js` | 裏で実行中 N's list (lib/bgtasks.js): each background task with 止める, 全部止める for wait loops left looping, the automatic-stop switch |
 | `51-strip.js` | the terminal strip's command panes (not a pty) |

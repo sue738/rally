@@ -4095,6 +4095,38 @@ console.log('== board server ==');
             ok('alive.apply: the map carries when the model turn ended (not for one the board is starting, nor mid-turn)',
               m.get('e1').endedAt === 500 && !m.get('e2').endedAt && !m.get('e3').endedAt);
           }
+          {
+            const A = require('../lib/alive.js');
+            const sd = path.join(tmp, 'rc-sessions');
+            fs.mkdirSync(sd, { recursive: true });
+            fs.writeFileSync(path.join(sd, '1.json'), JSON.stringify({ pid: 1, sessionId: 'rc-on', bridgeSessionId: 'session_x' }));
+            fs.writeFileSync(path.join(sd, '2.json'), JSON.stringify({ pid: 2, sessionId: 'rc-off' }));
+            fs.writeFileSync(path.join(sd, '3.json'), '{ not json');
+            const rec = A.rcRecords(sd);
+            ok('alive.rcRecords: bridgeSessionId in the session record means connected; a record without it means not; a broken one is skipped',
+              rec.get('rc-on') === true && rec.get('rc-off') === false && rec.size === 2);
+            const seenFile = path.join(tmp, 'home', '.rally', 'rc-seen.json');
+            try { fs.unlinkSync(seenFile); } catch (e) { /* none yet */ }
+            const now = Date.now();
+            A.rcMemory([{ agent: 'claude', id: 'a', alive: true, alivePid: 9, aliveRc: true }], now);
+            const gone = { agent: 'claude', id: 'a', alive: false, aliveChecked: true };
+            A.rcMemory([gone], now + 60000);
+            const pidless = { agent: 'claude', id: 'a', alive: true, aliveRc: null, alivePid: null };
+            A.rcMemory([pidless], now + 60000);
+            const doneC = { agent: 'claude', id: 'a', alive: false, aliveChecked: true, column: 'done' };
+            A.rcMemory([doneC], now + 60000);
+            const stranger = { agent: 'claude', id: 'zz', alive: false, aliveChecked: true };
+            A.rcMemory([stranger], now + 60000);
+            const late = { agent: 'claude', id: 'a', alive: false, aliveChecked: true };
+            A.rcMemory([late], now + 4 * 24 * 3600 * 1000);
+            ok('alive.rcMemory: a session that had RC and is not running (or is listed with no process) is rcLost; not 完了, not a stranger, not after 3 days',
+              gone.rcLost === true && pidless.rcLost === true && !doneC.rcLost && !stranger.rcLost && !late.rcLost);
+            const back = { agent: 'claude', id: 'a', alive: true, alivePid: 9, aliveRc: false };
+            A.rcMemory([back], now + 120000);
+            const again = { agent: 'claude', id: 'a', alive: false, aliveChecked: true };
+            A.rcMemory([again], now + 130000);
+            ok('alive.rcMemory: running again without RC forgets it (the user turned it off or never reconnected)', !again.rcLost);
+          }
           // cancel: one by its key; the note's 取り消す (plain) leaves the 今の作業後に送る ones
           alive = new Map([[S1, bgBusy]]);
           Board.sendTo({ agent: 'claude', id: S1, text: 'けす', dir: tmp, whenFree: true });
