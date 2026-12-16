@@ -994,10 +994,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             // 完了 pressed: record it, and (unless unticked) ask the session to write down what it learned
             var args = ["done", "--as", (body["agent"] as? String) ?? "", "--session", (body["session"] as? String) ?? ""]
             if (body["undo"] as? Bool) == true { args.append("--cancel") }
-            else if (body["park"] as? Bool) == true {
-                args.append("--park")
-                if let w = body["wakeAt"] as? Double, w > 0 { args += ["--wake-at", String(Int64(w))] }
-            }
+            else if (body["park"] as? Bool) == true { args.append("--park") }
             else if (body["memory"] as? Bool) == true { args.append("--memory") }
             if let d = body["dir"] as? String, !d.isEmpty { args += ["--cwd", d] }
             actQueue.async { self.ack("done", self.runNode(args)) }

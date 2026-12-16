@@ -3062,15 +3062,6 @@ console.log('== board server ==');
         D.apply(w2new);
         ok('★ 待ちにする: it stays through what was already there, the grace after, and a turn still running; a turn that ended after it comes back to Your Turn (the mark is cleared)',
           w2quiet[0].column === 'stale' && w2soon[0].column === 'stale' && w2mid[0].column === 'working' && w2new[0].column === 'needs-you' && !w2new[0].parked && !D.read().byId['claude:w2']);
-        D.set({ agent: 'claude', id: 'w3', wrapup: 'none', lane: 'stale', wakeAt: Date.now() - 1000 });
-        D.set({ agent: 'claude', id: 'w4', wrapup: 'none', lane: 'stale', wakeAt: Date.now() + 3600000 });
-        D.set({ agent: 'claude', id: 'w5', wrapup: 'none', lane: 'stale', wakeAt: Date.now() + 400 * 24 * 3600000 });
-        const st = D.read().byId;
-        ok('待ちにする: a time in the past or beyond 90 days is not kept; one ahead is', !st['claude:w3'].wakeAt && !!st['claude:w4'].wakeAt && !st['claude:w5'].wakeAt);
-        D.update((store) => { store.byId['claude:w4'].wakeAt = Date.now() - 1; });
-        const w4 = [{ agent: 'claude', id: 'w4', column: 'needs-you', turnEnded: true, lastT: 1 }];
-        D.apply(w4);
-        ok('★ 待ちにする: at its time it comes back to Your Turn though nothing new was said', w4[0].column === 'needs-you' && !w4[0].parked && !D.read().byId['claude:w4']);
         D.set({ agent: 'claude', id: 'f1', wrapup: 'none' });
         const f1 = [{ agent: 'claude', id: 'f1', column: 'needs-you', turnEnded: true, lastT: Date.now() + 500000 }];
         D.apply(f1);
