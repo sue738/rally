@@ -858,11 +858,14 @@ console.log('== every button is also a command ==');
   const armed = clickOf('PR: マージして片付け…');
   ok('★ palette: マージして片付け only arms (one press), and an armed one is not pressed again', armed.length === 1 && /palArm\(sel\)\{return \(\)=>\{const b=\$\(sel\);if\(!b\|\|b\.disabled\)return;if\(!b\.classList\.contains\('arm'\)\)b\.click\(\)/.test(uiScript()));
   try {
-    const base = { ...card, agent: 'claude', id: 'rc-1', alive: true, aliveKind: 'background' };
+    const base = { ...card, agent: 'claude', id: 'rc-1', alive: true, alivePid: 123, aliveKind: 'background' };
     const on = api.moreChips({ ...base, aliveRc: true }).join('|');
     const off = api.moreChips({ ...base, aliveRc: false }).join('|');
     const lost = api.moreChips({ ...base, alive: false, rcLost: true }).join('|');
     const unknown = api.moreChips({ ...base, aliveRc: null }).join('|');
+    const idle = api.moreChips({ ...base, alive: false }).join('|');
+    const blocked = api.moreChips({ ...base, alive: true, alivePid: null, aliveRc: null }).join('|');
+    const closed = api.moreChips({ ...base, alive: false, column: 'done' }).join('|');
     const codex = api.moreChips({ ...base, agent: 'codex', aliveRc: false }).join('|');
     api.setCardShow('rc', false);
     const hidden = api.moreChips({ ...base, aliveRc: false }).join('|');
@@ -871,6 +874,7 @@ console.log('== every button is also a command ==');
       /rcchip on[^>]*>RC オン</.test(on) && /data-rc="off"/.test(on) && /title="[^"]*切断/.test(on)
       && /data-rc="on"[^>]*data-k="claude:rc-1"/.test(off) && /RC オフ/.test(off)
       && /data-rc="resume"/.test(lost) && /RC 復帰/.test(lost)
+      && /data-rc="resume"[^>]*>RC オフ</.test(idle) && /data-rc="resume"/.test(blocked) && !/rcchip/.test(closed)
       && !/rcchip/.test(unknown) && !/rcchip/.test(codex) && !/rcchip/.test(hidden));
   } catch (e) { ok(`RC chip — ${e.message}`, false); }
   try {
@@ -882,12 +886,12 @@ console.log('== every button is also a command ==');
   } catch (e) { ok(`RC dialog — ${e.message}`, false); }
   try {
     const c2 = { ...card, humanTurns: 12, toolCalls: 340, firstT: Date.now() - 3 * 3600000, permMode: 'acceptEdits', alive: true, aliveKind: 'background' };
-    const before = api.moreChips(c2).length;
+    const before = api.moreChips(c2).filter((h) => !/rcchip/.test(h)).length;
     for (const k of ['turns', 'tools', 'age', 'perm', 'where']) api.setCardShow(k, true);
-    const on = api.moreChips(c2).join('|');
+    const on = api.moreChips(c2).filter((h) => !/rcchip/.test(h)).join('|');
     for (const k of ['turns', 'tools', 'age', 'perm', 'where']) api.setCardShow(k, false);
     ok('★ カード項目: five more items (回数, ツール, 経過, 許可のモード, 場所) are off until chosen, then show on the card',
-      before === 0 && /12往復/.test(on) && /ツール 340/.test(on) && /前から/.test(on) && /編集は自動/.test(on) && /裏で実行/.test(on) && api.moreChips(c2).length === 0);
+      before === 0 && /12往復/.test(on) && /ツール 340/.test(on) && /前から/.test(on) && /編集は自動/.test(on) && /裏で実行/.test(on) && api.moreChips(c2).filter((h) => !/rcchip/.test(h)).length === 0);
   } catch (e) { ok(`カード項目 — ${e.message}`, false); }
   try {
     api.copyId({ ...card, id: 'abc-123' });
@@ -895,9 +899,9 @@ console.log('== every button is also a command ==');
   } catch (e) { ok(`コピー通知 — ${e.message}`, false); }
   try {
     const c3 = { ...card, activeMs: 95 * 60000 };
-    const before = api.moreChips(c3).length;
+    const before = api.moreChips(c3).filter((h) => !/rcchip/.test(h)).length;
     api.setCardShow('worked', true);
-    const on = api.moreChips(c3).join('|');
+    const on = api.moreChips(c3).filter((h) => !/rcchip/.test(h)).join('|');
     api.setCardShow('worked', false);
     ok('★ カード項目: 稼働時間 is off until chosen, then shows the time it actually worked', before === 0 && /稼働 1時間35分/.test(on));
   } catch (e) { ok(`カード項目 稼働 — ${e.message}`, false); }
