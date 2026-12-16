@@ -117,6 +117,7 @@ function parseArgs(argv) {
     else if (a === '--color') o.color = argv[++i];
     else if (a === '--cancel') o.cancel = true;
     else if (a === '--park') o.park = true;
+    else if (a === '--wake-at') o.wakeAt = +argv[++i];
     else if (a === '--on') o.on = true;
     else if (a === '--stale') o.staleH = +argv[++i];
     else if (a === '--done') o.doneH = +argv[++i];
@@ -560,7 +561,7 @@ async function main() {
   }
   if (o.command === 'done') {
     // one shot for the app: close a session, or take that back with --cancel
-    try { return process.stdout.write(Text.json(Board.finish({ agent: o.agentName, id: o.session, memory: !!o.memory, undo: !!o.cancel, park: !!o.park, dir: o.dirArg }))); }
+    try { return process.stdout.write(Text.json(Board.finish({ agent: o.agentName, id: o.session, memory: !!o.memory, undo: !!o.cancel, park: !!o.park, wakeAt: o.wakeAt, dir: o.dirArg }))); }
     catch (e) { process.stdout.write(Text.json({ error: String(e && e.message || e) })); process.exitCode = 1; return; }
   }
   if (o.command === 'rm') {
