@@ -729,7 +729,7 @@ console.log('== live classification (board columns) ==');
   ok('meta-only session is skipped', Live.classify(mk4([{ t: now - 5000, kind: 'meta' }]), now) === null);
   ok('cards sorted newest first', Live.cards([mk4([{ t: now - 9000, kind: 'assistant' }], { id: 'old' }), mk4([{ t: now - 1000, kind: 'assistant' }], { id: 'new' })], now)[0].id === 'new');
   const oneShot = mk4([{ t: now - 300000, kind: 'user', human: true }, { t: now - 299000, kind: 'assistant', chars: 40 }]);
-  ok('★ one question, one answer, no tool: answered, not pending', Live.classify(oneShot, now).column === 'idle' && /one-shot/.test(Live.classify(oneShot, now).reason));
+  ok('★ one question answered in seconds, no tool: your turn, not 完了 (完了 is pressed)', Live.classify(oneShot, now).column === 'answered');
   const longer = mk4([{ t: now - 900000, kind: 'user', human: true }, { t: now - 600000, kind: 'assistant', chars: 40 }]);
   ok('a slow single answer (5 min) is answered, not blocked', Live.classify(longer, now).column === 'answered');
   const stub = mk4([{ t: now - 300000, kind: 'user', injected: true }, { t: now - 299000, kind: 'assistant' }]);
@@ -2920,14 +2920,14 @@ console.log('== manual lanes read the window, not every transcript ==');
     const openId = 'eeeeeeee-0000-0000-0000-000000000001', shotId = 'eeeeeeee-0000-0000-0000-000000000002', newId = 'eeeeeeee-0000-0000-0000-000000000003';
     put(openId, [mk({ type: 'user', timestamp: iso(old), cwd: '/p', entrypoint: 'cli', message: { role: 'user', content: 'still open' } }),
       mk({ type: 'assistant', timestamp: iso(old + 600000), cwd: '/p', message: { role: 'assistant', model: 'claude-opus-5-5', content: [{ type: 'text', text: 'your turn' }] } })], old + 600000);
-    const shotF = put(shotId, [mk({ type: 'user', timestamp: iso(old), cwd: '/p', entrypoint: 'cli', message: { role: 'user', content: 'one question' } }),
+    const shotF = put(shotId, [mk({ type: 'user', timestamp: iso(old), cwd: '/p', entrypoint: 'sdk-cli', message: { role: 'user', content: 'one question' } }),
       mk({ type: 'assistant', timestamp: iso(old + 5000), cwd: '/p', message: { role: 'assistant', model: 'claude-opus-5-5', content: [{ type: 'text', text: 'one answer' }] } })], old + 5000);
     const dirs = { claude: cdir, codex: path.join(h, 'nope'), gemini: path.join(h, 'nope'), cursor: path.join(h, 'nope') };
     const OC = require('../lib/opencards.js');
     const has = (st, id) => st.cards.find((c) => c.id === id);
     const first = Board.state({ hours: 1, dirs, alive: false });
     const stored = OC.read();
-    ok('★ manual lanes, first read: every transcript once, and the open ones are remembered (not the one-shot answer)',
+    ok('★ manual lanes, first read: every transcript once, and the open ones are remembered (not the finished headless run)',
       !!has(first, openId) && has(first, openId).column === 'answered' && stored.seenAt > 0
       && Object.keys(stored.byKey).length === 1 && /eeeeeeee-0000-0000-0000-000000000001\.jsonl$/.test(stored.byKey['claude:' + openId]));
     put(newId, [mk({ type: 'user', timestamp: iso(Date.now() - 60000), cwd: '/p', entrypoint: 'cli', message: { role: 'user', content: 'new' } }),
