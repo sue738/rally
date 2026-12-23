@@ -82,6 +82,14 @@ if [ "$1" = "interactive-stub" ]; then trap 'kill $! 2>/dev/null; exit 0' TERM; 
 { printf "%s\n" "$@"; pwd; printf "\036\n"; } >> "$FAKE_ARGV"
 id=0badc0de; prev=; resumed=; for a in "$@"; do [ "$prev" = "--resume" ] && { id=$(printf %s "$a" | cut -c1-8); resumed=1; }; prev=$a; done
 if [ "$1" = "attach" ] || { [ "$1" = "--resume" ] && [ "$#" = 2 ]; }; then echo "fake claude $*"; exec sleep 300; fi
+# a relay carrier (lib/relay.js; before agy, which is asked for stream-json too): what SendMessage returned decides, so its closing words are not SENT
+case " $* " in *"ListAgents,SendMessage"*)
+  printf '%s\n' '{"type":"system","subtype":"init","tools":["ListAgents","SendMessage"]}' \
+    '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t1","name":"SendMessage","input":{}}]}}' \
+    '{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t1","content":[{"type":"text","text":"{\"success\":true,\"message\":\"queued there\"}"}]}]}}' \
+    '{"type":"result","subtype":"success","is_error":false,"result":"The message was delivered."}'
+  exit 0;;
+esac
 # agy -p <ask> --output-format stream-json: init, one answer, the result
 case " $* " in *" --output-format stream-json "*)
   conv=; prev=; for a in "$@"; do [ "$prev" = "--conversation" ] && conv=$a; prev=$a; done
@@ -95,8 +103,6 @@ case " $* " in *" --output-format stream-json "*)
 esac
 # codex resume <id>: the panel's terminal for a stopped codex session
 if [ "$1" = "resume" ] && [ "$#" = 2 ]; then echo "fake codex $*"; exec sleep 300; fi
-# a relay carrier (lib/relay.js)
-case " $* " in *"ListAgents,SendMessage"*) printf '{"type":"result","subtype":"success","is_error":false,"result":"SENT"}\n'; exit 0;; esac
 case " $* " in *" --bg "*) ;; *) exit 0;; esac
 if [ -z "$resumed" ] && [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
   full=$(uuidgen | tr 'A-Z' 'a-z'); id=$(printf %s "$full" | cut -c1-8); cwd=$(pwd -P)
