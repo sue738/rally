@@ -827,6 +827,8 @@ if (api) {
   try {
     const t = api.qerrText({ queuedFails: 5, queuedError: 'claude が受け付けませんでした: Workspace not trusted. The home directory is trusted one session at a time' });
     ok('★ a held message says in Japanese why it did not go and what to do (home-directory trust)', /ホームフォルダ/.test(t) && /端末で開けば/.test(t) && !/Workspace not trusted/.test(t) && /5回/.test(t));
+    const u = api.qerrText({ queuedFails: 5, queuedUnsure: true, queuedError: 'x' });
+    ok('★ a message that may have arrived is not called unsent, nor given a count of tries', /確かめられませんでした/.test(u) && !/送れませんでした|5回/.test(u));
   } catch (e) { ok(`qerrText — ${e.message}`, false); }
   try {
     api.notifyBar({ status: 'denied' }); api.notifyBar({ status: 'ask' }); api.notifyBar({ status: 'on' });
