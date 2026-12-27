@@ -49,6 +49,7 @@ The files are split by feature, but they are not modules:
 | `33-motion.js` | FLIP card motion, starting a session in a shell pane, `syncOpened` |
 | `38-unread.js` | 未読: what was seen of each card (`seen`), `unreadShown`, the marks and the reply count on the cards, 未読を開く / すべて既読にする |
 | `39-board.js` | lane drag and drop, `render` / `renderLanes`, the emptied wide panel (`renderDempty`) |
+| `40-laneorder.js` | dragging a lane's header to put the lanes in another order |
 | `42-state.js` | transports (`post`), copy buttons, permission answers, limits, arrivals and notifications, colours, `applyState`, the notifications bar |
 | `45-wtsetup.js` | worktree setup (`lib/wtsetup.js`) in the compose form |
 | `48-bridge.js` | made / prompt rendering, `window.__kanban` bridge, `load`, `dispatch`, a new session followed until its card shows |
