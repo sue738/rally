@@ -3382,6 +3382,10 @@ console.log('== board server ==');
             const fable = { 'claude-fable-5-2': { i: 1127, o: 70582, cr: 10754415, cw5: 0, cw1: 206730 } };
             ok('★ Fable 5.2 and Haiku 5.5 are priced, to the cent of what the CLI recorded', withFile(null, () => Math.abs(P.cost(fable).usd - 8.290859) < 1e-6 && !P.cost(fable).unpriced.length
               && Math.abs(P.cost({ 'claude-haiku-5-5': { i: 1575300, o: 192232 } }).usd - 0.253646) < 1e-6));
+            // and for Opus 5.6 and Sonnet 5.6 (CLI 2.1.358): $1.6564752 (hour-long cache writes), $4.5372408 (5-minute)
+            ok('★ Opus 5.6 and Sonnet 5.6 are priced, to the cent of what the CLI recorded', withFile(null, () =>
+              Math.abs(P.cost({ 'claude-opus-5-6': { i: 11, o: 6530, cr: 801396, cw1: 170694 } }).usd - 1.6564752) < 1e-6
+              && Math.abs(P.cost({ 'claude-sonnet-5-6': { i: 142, o: 67000, cr: 8496243, cw5: 1206933 } }).usd - 4.5372408) < 1e-6));
             const later = { ...built, asof: '2099-01-01', claude: { ...built.claude, 'claude-fable-5-2': [6, 30, 0.2, 7.5, 12], 'claude-nova-9': [1, 2, 3, 4, 5] } };
             ok('★ a later price list the app fetched takes the place of the build\'s: a changed price and a new model, with no release',
               withFile(JSON.stringify(later), () => P.rateOf('claude-fable-5-2')[1] === 30 && P.cost({ 'claude-nova-9': { o: 1e6 } }).usd === 2 && P.shown().claude.fable.join('/') === '6/30' && P.shown().asof === '2099-01-01'));
