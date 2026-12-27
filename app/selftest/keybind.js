@@ -28,7 +28,7 @@ try{
   // 2. the panel: the button opens it, a click starts listening, the next key is the choice
   document.dispatchEvent(new CustomEvent('ak-keys'));await sleep(150);
   expect('the ⌨ button opens the settings panel',panelOpen()&&panelKey==='keys');
-  expect('… with a row for each action ('+KM_DEFS.length+')',document.querySelectorAll('#mbody .kkey').length===KM_DEFS.length);
+  expect('… with a row for each action ('+KM_DEFS.length+')',document.querySelectorAll('#mbody .kkey[data-id]').length===KM_DEFS.length);
   btn('nav.down').click();await sleep(60);
   expect('clicking a key starts listening (it says so)',keyCap==='nav.down'&&/キーを押してください/.test((btn('nav.down')||{}).textContent||''));
   press('x');await sleep(80);
