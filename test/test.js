@@ -6087,6 +6087,7 @@ exec sleep 30
         for (const k of ENV) { if (keep[k] === undefined) delete process.env[k]; else process.env[k] = keep[k]; }
       }
     }
+    require('./phonesync.js')(ok);
     // the page's own script, executed rather than parsed (test/page.js)
 {
   const r = require('./page.js');
