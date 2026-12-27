@@ -35,7 +35,7 @@ if [ -n "${SELFTEST_REAL_CLAUDE:-}" ]; then
     echo "SELFTEST_REAL_CLAUDE=1 needs RALLY_SELFTEST_SESSION and RALLY_SELFTEST_SESSION2 (scratch sessions made for it)"; exit 2
   fi
 fi
-scenarios=("$@"); [ ${#scenarios[@]} -eq 0 ] && scenarios=(view zoom worker new send detail review resize finish wip term pty attach keys kbd notify termsize split close views panelterm ptycache shellenv termcmd askwire askq reply attwait camera homesend bang bangrun bangwait model yaynew grips askpop cardstep qmark onerow shifttype termime ptyglyph typekeys keysteal uismall listdock termui panelstat pendpage jobspage panelacts whenfree drafts histscroll csum takeover termblack persist keybind rename controls laneauto codexterm inputbox covered agynew later startlater away diagnose forward palhold termask livelag livequiet ctxhint layout)
+scenarios=("$@"); [ ${#scenarios[@]} -eq 0 ] && scenarios=(view zoom worker new send detail review resize finish wip term pty attach keys kbd notify termsize split close views panelterm ptycache shellenv termcmd askwire askq reply attwait camera homesend bang bangrun bangwait model yaynew grips askpop cardstep qmark onerow shifttype termime ptyglyph typekeys keysteal uismall listdock termui panelstat pendpage jobspage panelacts whenfree drafts histscroll csum takeover termblack persist keybind rename controls laneauto codexterm inputbox covered agynew later startlater away diagnose forward palhold termask livelag livequiet ctxhint route layout)
 SCRATCH="$(mktemp -d)"
 # the scratch holds a copy of the app: removed however the run ends
 trap 'rm -rf "$SCRATCH"' EXIT
@@ -82,6 +82,11 @@ if [ "$1" = "interactive-stub" ]; then trap 'kill $! 2>/dev/null; exit 0' TERM; 
 { printf "%s\n" "$@"; pwd; printf "\036\n"; } >> "$FAKE_ARGV"
 id=0badc0de; prev=; resumed=; for a in "$@"; do [ "$prev" = "--resume" ] && { id=$(printf %s "$a" | cut -c1-8); resumed=1; }; prev=$a; done
 if [ "$1" = "attach" ] || { [ "$1" = "--resume" ] && [ "$#" = 2 ]; }; then echo "fake claude $*"; exec sleep 300; fi
+# まとめ役's choosing (lib/route.js): always a new session, in the first folder, with sonnet
+case "$*" in *"[rally-route]"*)
+  printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"result":"{\"kind\":\"new\",\"dir\":\"d1\",\"model\":\"sonnet\"}"}'
+  exit 0;;
+esac
 # a relay carrier (lib/relay.js; before agy, which is asked for stream-json too): what SendMessage returned decides, so its closing words are not SENT
 case " $* " in *"ListAgents,SendMessage"*)
   printf '%s\n' '{"type":"system","subtype":"init","tools":["ListAgents","SendMessage"]}' \
@@ -124,6 +129,8 @@ FAKE
     printf 'old-data\n' > "$FH/.$OLDN/marker"
     printf '#!/bin/sh\nexit 0\n' > "$FH/.$OLDN/bin/permhook"; chmod +x "$FH/.$OLDN/bin/permhook"
   fi
+  # route: a trusted folder for the まとめ役 to start in (taken away after: the other scenarios have none)
+  [ "$sc" = "route" ] && printf '{"projects":{"%s":{"hasTrustDialogAccepted":true}}}' "$FH/work/alpha" > "$FH/.claude.json"
   # askq: two AskUserQuestion requests held by the real lib/permhook.js on a fixture card, in the
   # scratch perm directory; the hook's stdout (the answer) is checked after the app exits
   hookpids=()
@@ -304,7 +311,7 @@ PY
   RALLY_RUNS="$SCRATCH/runs-$sc" RALLY_BIN_CLAUDE="$BINC" RALLY_BIN_CODEX="$BINX" RALLY_BIN_ANTIGRAVITY="$BINX" \
   RALLY_TITLES="$SCRATCH/titles.json" RALLY_SCAN_CACHE="$SCRATCH/scan-cache.json" RALLY_NO_ENRICH=1 \
   RALLY_ATTACHMENTS="$SCRATCH/attachments-$sc" RALLY_DONE="$SCRATCH/done-$sc.json" RALLY_WIP="$SCRATCH/wip-$sc.json" RALLY_WIP_OUT="$SCRATCH/wip-$sc" \
-  RALLY_QUEUE="$SCRATCH/queue-$sc.json" RALLY_STARTS="$SCRATCH/starts-$sc.json" RALLY_LABELS="$SCRATCH/labels-$sc.json" \
+  RALLY_ROUTE="$SCRATCH/route-$sc.json" RALLY_QUEUE="$SCRATCH/queue-$sc.json" RALLY_STARTS="$SCRATCH/starts-$sc.json" RALLY_LABELS="$SCRATCH/labels-$sc.json" \
   RALLY_HOME="$SCRATCH/home" RALLY_INDEX="$SCRATCH/session-index.json" RALLY_IMG="$SCRATCH/img" \
   RALLY_LAST_CACHE="$SCRATCH/last-cache.json" \
   RALLY_MADE_CACHE="$SCRATCH/made-cache.json" RALLY_FORKS="$SCRATCH/forks-$sc.json" \
@@ -341,6 +348,7 @@ EOF
   [ -n "${lbak:-}" ] && [ -f "$lbak" ] && { cp -p "$lbak" "$lf"; rm -f "$lbak"; lbak=; }
   # the sampler takes one last look and writes its summary
   [ -n "$samplerpid" ] && { sleep 8; kill -TERM "$samplerpid" 2>/dev/null; wait "$samplerpid" 2>/dev/null; }
+  [ "$sc" = "route" ] && rm -f "$FH/.claude.json"
   # takeover: a stand-in still running when the app quit was never closed
   tkleft=; if [ -n "$tkpid" ]; then kill -0 "$tkpid" 2>/dev/null && tkleft=1; kill "$tkpid" 2>/dev/null; wait "$tkpid" 2>/dev/null; sleep 0.5; kill "$tkwatch" 2>/dev/null; wait "$tkwatch" 2>/dev/null; fi
   export TKLEFT="$tkleft" RENAME_FH="$FH" RENAME_APP="$APP" RENAME_NEW="$NEWN" RENAME_OLD="$OLDN" RENAME_NAMES="${NAMES[*]}"
@@ -386,6 +394,16 @@ if sc == "startlater":
     if "selftest startlater 1" in a: ok = False; notes.append("a start that was taken back was made")
     n2 = sum(1 for c in a.split("\x1e") if "selftest startlater 2" in c)
     if n2 != 1: ok = False; notes.append(f"the start made with 今すぐ開始 ran {n2} times, not once")
+# route (まとめ役): the request taken back with 取り消す never started; the one left alone started once, as typed, with
+# the model chosen and no permission mode of its own; the approval started nothing
+if sc == "route":
+    a = open(argv).read() if os.path.exists(argv) else ""
+    starts = [c.strip("\n").split("\n") for c in a.split("\x1e") if "selftest route" in c and "[rally-route]" not in c]
+    if any("selftest route 1" in " ".join(c) for c in starts): ok = False; notes.append("a request that was taken back was started")
+    mine = [c for c in starts if "selftest route 2" in " ".join(c)]
+    if len(mine) != 1: ok = False; notes.append(f"the request left alone started {len(mine)} times, not once")
+    # (the fake logs the folder it ran in after the arguments)
+    elif mine[0][:5] != ["--bg", "--model", "sonnet", "--", "selftest route 2 ログインの不具合を直して"] or len(mine[0]) != 6 or not mine[0][5].endswith("/work/alpha"): ok = False; notes.append("started with " + " ".join(mine[0]))
 allow_skip = os.environ.get("SELFTEST_ALLOW_SKIP") == "1"
 if skips:
     notes.append("SKIPPED: " + " / ".join(skips) + ("" if allow_skip else " (a failure; SELFTEST_ALLOW_SKIP=1 passes it)"))

@@ -47,6 +47,7 @@ css_scenarios() {
     89-forward.css|68-forward.js)                           echo "forward";;
     92-review.css|88-review.js)                             echo "review";;
     93-diagnose.js)                                         echo "diagnose";;
+    34-route.css)                                           echo "route layout";;
     *)                                                      echo "view layout controls";;
   esac
 }
@@ -55,6 +56,7 @@ js_scenarios() {
     03-panel.js|04-panel-html.js|05-panel-send.js|06-history.js|12-thread.js) echo "detail send reply drafts onerow panelstat livelag livequiet histscroll csum ctxhint";;
     92-ctxhint.js)                                          echo "ctxhint controls";;
     13-bangrun.js)                                          echo "bangrun bang bangwait detail";;
+    26-route.js|00-b-i18n-route.js)                         echo "route";;
     21-reply.js)                                            echo "reply bangwait bangrun send detail";;
     15-attach.js|16-camera.js)                              echo "attach attwait camera detail new";;
     22-whenfree.js|23-later.js)                             echo "whenfree drafts send later startlater";;
@@ -80,6 +82,7 @@ for_file() {
     lib/ui/js/*.js)      js_scenarios "$1";;
     lib/ui/index.html)   echo "view layout controls covered";;
     lib/lanehours.js|lib/live.js|lib/board/state.js) echo "laneauto view detail send whenfree";;
+    lib/route.js|lib/waiting.js) echo "route whenfree";;
     lib/*)               echo "view detail send whenfree";;
     *)                   echo DEFAULT;;
   esac

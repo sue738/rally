@@ -47,6 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     let queue = DispatchQueue(label: "rally.node")            // state refreshes
     let actQueue = DispatchQueue(label: "rally.act")          // what a person just pressed
     let slowQueue = DispatchQueue(label: "rally.slow", attributes: .concurrent)
+    let routeQueue = DispatchQueue(label: "rally.route", attributes: .concurrent)   // まとめ役
     let attachQueue = DispatchQueue(label: "rally.attach")
     let camera = CameraSheet()                                 // カメラで撮る (Camera.swift)
     let shellQueue = DispatchQueue(label: "rally.shell")      // the terminal strip
@@ -971,6 +972,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             else if (body["cancel"] as? Bool) == true { args.append("--cancel") }
             else { return }
             actQueue.async { self.ack("starts", self.runNode(args)) }
+        case "route":
+            // まとめ役 (lib/route.js): choose where a request goes, send what was chosen, take it back, or the record.
+            // Concurrent: a 取り消す must not wait behind the choosing of another request.
+            let op = (body["op"] as? String) ?? "", token = (body["token"] as? String) ?? ""
+            let key = (body["key"] as? String) ?? ""
+            var args = ["route"]
+            switch op {
+            case "decide": args += ["--text", (body["text"] as? String) ?? ""]
+            case "go": args += ["--go", "--key", key]
+            case "cancel": args += ["--cancel", "--key", key]
+            case "list": break
+            default: return
+            }
+            routeQueue.async {
+                let (out, _) = self.runNode(args, timeout: 120)
+                var obj = ((try? JSONSerialization.jsonObject(with: Data(out.utf8))) as? [String: Any]) ?? ["ok": false, "error": String(out.prefix(300))]
+                obj["op"] = op
+                obj["token"] = token
+                if let data = try? JSONSerialization.data(withJSONObject: obj), let js = String(data: data, encoding: .utf8) {
+                    self.call("window.__kanban.routed(\(js))")
+                }
+            }
         case "diagnose":
             // 使い方診断: count the last weeks (lib/diagnose.js); the page opens 新規 with the prompt filled in
             let days = (body["days"] as? Int) ?? 14

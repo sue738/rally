@@ -2712,6 +2712,13 @@ console.log('== worker (rally worker: the long-lived process the app asks for st
     ok('★ worker: state and history answered in one process, other commands refused, a failure does not end it, leaving writes the cache', /all passed/.test(out) && !/✗/.test(out));
   } catch (e) { ok(`worker — ${String(e.stdout || e.message).split('\n').filter((l) => /✗/.test(l)).join(' | ')}`, false); }
 }
+console.log('== route (まとめ役: lib/route.js, rally route / rally ask; test/route.js) ==');
+{
+  try {
+    const out = require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'route.js')], { encoding: 'utf8', timeout: 300000 });
+    ok('★ route: choosing, the checks on the answer, sending and taking back, and the commands (test/route.js)', /route: all passed/.test(out) && !/✗/.test(out));
+  } catch (e) { ok(`route — ${String(e.stdout || e.message).split('\n').filter((l) => /✗/.test(l)).join(' | ')}`, false); }
+}
 console.log('== scan cache (lib/scan.js, across three sessions) ==');
 {
   const cdir = path.join(tmp, 'claude-coll');  // kept: a later test (session index) reuses this exact fixture file
@@ -3197,8 +3204,8 @@ console.log('== board server ==');
           && !/session not found in this window/.test(src)
           && !/状態を取得できません: '\+e/.test(Board.PAGE);
       })());
-      // every box that sends carries the queue's limit: the panel's, the new session's, a focus panel's
-      ok('a long message cannot be silently cut by the queue', (Board.PAGE.match(/maxlength="4000"/g) || []).length === 2
+      // every box that sends carries the queue's limit: the panel's, the new session's, まとめ役's
+      ok('a long message cannot be silently cut by the queue', (Board.PAGE.match(/maxlength="4000"/g) || []).length === 3
         && require('../lib/queue.js').add && /MAX_TEXT = 20000/.test(fs.readFileSync(path.join(__dirname, '..', 'lib', 'queue.js'), 'utf8'))
         && require('../lib/relay.js').MAX_TEXT >= 4000 + 1000);
       ok('★ nothing read is not reported as nothing left', /まだ確認したセッションがありません/.test(Board.PAGE)

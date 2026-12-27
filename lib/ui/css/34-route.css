@@ -1,0 +1,26 @@
+/* まとめ役 (26-route.js): the box above the lanes, what was done with each request, and the record of them */
+#route{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;min-width:0;font-size:var(--fs-small)}
+body.vlist .col:first-of-type,#route+#starts{margin-top:0}
+body.vlist #route{margin-bottom:10px}
+#route .rtin{display:flex;align-items:flex-start;gap:6px;min-width:0}
+#route #rttext{flex:1;min-width:0;box-sizing:border-box;min-height:32px;resize:none;padding:6px 10px;font:inherit;font-size:var(--fs-body);line-height:1.45;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px}
+#route #rttext:focus{outline:none;border-color:color-mix(in srgb,var(--info) 70%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--info) 18%,transparent)}
+#route #rtlogbtn{flex:none;height:32px}
+#route #rtlines{display:flex;flex-direction:column;gap:4px}
+#route #rtlines:empty{display:none}
+#route .rtline{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 8px;min-width:0;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,var(--info) 10%,transparent)}
+#route .rtline.bad{background:color-mix(in srgb,var(--warn) 14%,transparent)}
+#route .rthead{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0}
+#route .rtmsg{min-width:0;font-weight:600;overflow-wrap:anywhere}
+#route button.rtopen{padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--fg);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+#route .rtwhere{font-size:var(--fs-meta);color:var(--dim)}
+#route .rtundo,#route .rtx{flex:none;font-variant-numeric:tabular-nums}
+#route .rtreq{flex-basis:100%;min-width:0;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#route #rtlog{display:flex;flex-direction:column;gap:4px;max-height:40vh;overflow-y:auto}
+#route #rtlog[hidden]{display:none}
+#route .rtrow{display:flex;flex-wrap:wrap;gap:0 8px;min-width:0;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+#route .rtwhen{color:var(--dim);font-size:var(--fs-meta);font-variant-numeric:tabular-nums}
+#route .rtstate{margin-left:auto;font-size:var(--fs-meta);font-weight:600}
+#route .rtstate.bad,#route .rterr{color:var(--bad)}
+#route .rtto{flex-basis:100%;min-width:0;color:var(--dim);font-size:var(--fs-meta);overflow-wrap:anywhere}
+#route .rterr{flex-basis:100%;font-size:var(--fs-meta);overflow-wrap:anywhere}
