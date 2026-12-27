@@ -3371,6 +3371,24 @@ console.log('== board server ==');
             ok('★ Opus 5.6 and Sonnet 5.6 are priced, to the cent of what the CLI recorded', withFile(null, () =>
               Math.abs(P.cost({ 'claude-opus-5-6': { i: 11, o: 6530, cr: 801396, cw1: 170694 } }).usd - 1.6564752) < 1e-6
               && Math.abs(P.cost({ 'claude-sonnet-5-6': { i: 142, o: 67000, cr: 8496243, cw5: 1206933 } }).usd - 4.5372408) < 1e-6));
+            // a model not in the list: priced from the CLI's own record of it (the two records above, under new names)
+            const rec = { inputTokens: 11, outputTokens: 6530, cacheReadInputTokens: 801396, cacheCreationInputTokens: 170694, cacheCreationEphemeral5mInputTokens: 0, cacheCreationEphemeral1hInputTokens: 170694, webSearchRequests: 0, costUSD: 1.6564752 };
+            ok('★ one record fixes a model\'s five rates', String(P.solve(rec)) === '4,20,0.2,5,8');
+            ok('★ a record that does not say for certain teaches nothing: a web search, writes not split by kind, nothing read from the cache, a cost no rate gives',
+              [{ ...rec, webSearchRequests: 1 }, { ...rec, cacheCreationEphemeral1hInputTokens: undefined }, { ...rec, cacheReadInputTokens: 0 }, { ...rec, costUSD: 1.7 }, {}, null].every((r) => P.solve(r) === null));
+            ok('★ a new model is unpriced until a record of it is read, then priced everywhere, the menu included', withFile(null, () => {
+              const before = P.rateOf('claude-nova-9');
+              P.learn('claude-nova-9[1m]', rec);
+              P.learn('claude-opus-5-6', { ...rec, costUSD: rec.costUSD * 2 });           // listed: the list stays
+              return before === null && String(P.rateOf('claude-nova-9')) === '4,20,0.2,5,8' && P.rateOf('claude-opus-5-6')[0] === 4
+                && P.shown({ opus: 'claude-nova-9' }).claude.opus.join('/') === '4/20';
+            }));
+            ok('★ a transcript\'s cost-state entry teaches it, after the replies it prices', withFile(null, () => {
+              const reply = JSON.stringify({ message: { id: 'm1', model: 'claude-nova-9', usage: { input_tokens: 0, output_tokens: 1000000 } } });
+              const state = JSON.stringify({ type: 'cost-state', modelUsage: { 'claude-nova-9': rec } });
+              const u = require('../lib/lastMessage.js').usageOf([reply, state], 'claude');
+              return u.usd === 20 && !u.unpriced;
+            }));
             const later = { ...built, asof: '2099-01-01', claude: { ...built.claude, 'claude-fable-5-2': [6, 30, 0.2, 7.5, 12], 'claude-nova-9': [1, 2, 3, 4, 5] } };
             ok('★ a later price list the app fetched takes the place of the build\'s: a changed price and a new model, with no release',
               withFile(JSON.stringify(later), () => P.rateOf('claude-fable-5-2')[1] === 30 && P.cost({ 'claude-nova-9': { o: 1e6 } }).usd === 2 && P.shown().claude.fable.join('/') === '6/30' && P.shown().asof === '2099-01-01'));

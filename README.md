@@ -99,7 +99,8 @@ macOS notification and bumps the Dock badge.
 The header's **Card fields** chooses what a card shows: project, agent, model, Σ total
 tokens, the API-equivalent cost, context size, the last message, and time since it last
 moved. The cost is what the session would have cost on the API, as a size to compare, not
-a bill (`$?` when a model has no known rate; none for Codex).
+a bill (`$?` when a model has no known rate; none for Codex). A Claude model newer than the price list is priced from
+what Claude Code itself recorded it cost, once a session on it has ended.
 
 ## What you can do
 
