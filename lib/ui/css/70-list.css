@@ -22,3 +22,6 @@ body.termclosed{--termbar:45px}
 }
 .card.compact .last{display:none}
 
+/* a lane header being dragged (40-laneorder.js): where it would land */
+body.vlist section.col.lanebefore{box-shadow:0 -3px 0 var(--info)}
+body.vlist section.col.laneafter{box-shadow:0 3px 0 var(--info)}
