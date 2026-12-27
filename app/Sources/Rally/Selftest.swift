@@ -1124,9 +1124,9 @@ extension AppDelegate {
     }
 
     /// One PNG of the web view as it looks right now.
-    func snapshot(to path: String) async {
+    func snapshot(to path: String, of view: WKWebView? = nil) async {
         await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
-            web.takeSnapshot(with: nil) { img, _ in
+            (view ?? web).takeSnapshot(with: nil) { img, _ in
                 if let img = img, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff), let png = rep.representation(using: .png, properties: [:]) {
                     try? png.write(to: URL(fileURLWithPath: path))
                 }

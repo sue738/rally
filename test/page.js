@@ -91,7 +91,7 @@ function runPage(saved = {}) {
   };
   const names = Object.keys(scope);
   // `return` the page's own functions so they can be called from here.
-  const body = src + '\n;return {modelSwitchState, ctxHintKind, newStandard, newPreset, ptyInputBox, ptyInputHas, mdRender, bangCmd, bangMark, sentEchoes, echoRestore, yourOrderSet, laneOrderFrom, laneOrderMove, effortDefault, yourSorted: () => yourSort(live.cards), laneLocalSet, live: () => live, dlgParse, dlgSeen, askHtml, ptyFixKind, toggleNew, syncPanelBtns, openFirstPanel: () => { openedFirst = false; openFirst(); }, histReconcile, thinkState, palItems, unreadReplies, unreadChip, seenBaseline, awayGroups, awayLine, fwdTargets, seenMapRef: () => seenMap, seenARef: () => seenA, echoTyped, unreadFromOf, isUnread, unreadShown, markSeen, unreadCount, unreadAllRead, seenBase: () => seenBase, histAsk, histPut, histFollow, histMoved, histFresh, histAnswered, histCache, histTouch, clock, matchQuery, searchSuggest, flash, copyId, wfHeldOf, wfLocal, wfSend, wfBusy, wfTypeCodexHeld, wfClaimed, moreChips, etaLabel, etaChip, etaSettle, etaTaskChip, prHtml, hist: document.querySelector(\'#mhist\'), body: () => document.querySelector(\'#mbody\'), openDetail, openNew, openPendingAll, pendCounts, wipStart, jobsHtml, whenNext, renderHistory, applyState, render, reasonJa, applyTheme, pendLine, echoSent, sentEchoes, historyHtml, cardSig, thinkState, resumeCell, fuzzy, openPalette, closePalette, arrivals, stuckText, kidsPlan, mdRender, diffRender, diffLines, reviewMessage, openChanges, notesOf, sendNotes, noteHere, renderChangesFor: (j) => window.__kanban.changes(j), linkify, askHtml, qAnswers, qPick, permAnswer, modelVer, famVersions, autoHue, topicKey, parseQuery, matchQuery, flipDeltas, prArrived, prNumOf, qerrText, notifyBar, PAL_ACTIONS, clicks: document.clicks, prMergeable, prFinish, prFinished, prDone, wtHtml, wtNote, wtPost, pendAct, dispatch, pendingToasts, dispatched: (r) => window.__kanban.dispatched(r), startPaneCmd, newState: () => newRun, pendingNewOf: () => pendingNew, panel: () => panelKey, togglePanel, closeDetail, sel: () => sel, setSel: (k) => { sel = k; }, openFor: () => openFor, boardView: () => boardView, setView, VIEWS, cshow, setCardShow, CARD_FIELDS, CHIP_FIELDS, chipOrder, setCardOrder, orderedChips, cardShowOpen, ptys, ptyEnded, kanban: window.__kanban, sentEchoes, panelView: () => panelView, panelPrefSet, ptyUnpark, setFn: (n, f) => { eval(n + \' = f\'); }, bgNote, bgPopOpen, bgStopTasks, bgPopRefresh, win: window, mountPanelTerm, takeoverWhy, KM_DEFS, KM_GROUPS, KM_PRESETS, kmCanon, kmAct, kmBad, kmSet, kmReset, kmResetAll, kmPreset, kmPresetNow, kmLoad, kmParse, kmKey, kmL, kmLabel, kmText, kmOver: () => kmOver, SHORTCUTS, drawHelp, openKeys, keyDraw, kmCapKey, keyCap: () => keyCap, setKeyCap: (v) => { keyCap = v; }, openViewer, viewEdit, viewSave, viewEditable, viewerNow: () => viewer, rtSubmit, rtAnswer, rtItems, rtCancel, rtCount, rtLineHtml, rtLogToggle, startsDraw, startsRowHtml, startsDraft, startsAnswered, startsNotices, laterChip, laterSet, laterOf, laterAt, NEW_LATER, newLaterSync, provisionalCard, detailMetaHtml, draftGet, draftSet, rcDialog};';
+  const body = src + '\n;return {modelSwitchState, ctxHintKind, newStandard, newPreset, ptyInputBox, ptyInputHas, mdRender, bangCmd, bangMark, sentEchoes, echoRestore, yourOrderSet, laneOrderFrom, laneOrderMove, effortDefault, yourSorted: () => yourSort(live.cards), laneLocalSet, live: () => live, dlgParse, dlgSeen, askHtml, ptyFixKind, toggleNew, syncPanelBtns, openFirstPanel: () => { openedFirst = false; openFirst(); }, histReconcile, thinkState, palItems, unreadReplies, unreadChip, seenBaseline, awayGroups, awayLine, fwdTargets, seenMapRef: () => seenMap, seenARef: () => seenA, echoTyped, unreadFromOf, isUnread, unreadShown, markSeen, unreadCount, unreadAllRead, seenBase: () => seenBase, histAsk, histPut, histFollow, histMoved, histFresh, histAnswered, histCache, histTouch, clock, matchQuery, searchSuggest, flash, copyId, wfHeldOf, wfLocal, wfSend, wfBusy, wfTypeCodexHeld, wfClaimed, moreChips, etaLabel, etaChip, etaSettle, etaTaskChip, prHtml, hist: document.querySelector(\'#mhist\'), body: () => document.querySelector(\'#mbody\'), openDetail, openNew, openPendingAll, pendCounts, wipStart, jobsHtml, whenNext, renderHistory, applyState, render, reasonJa, applyTheme, pendLine, echoSent, sentEchoes, historyHtml, cardSig, thinkState, resumeCell, fuzzy, openPalette, closePalette, arrivals, stuckText, kidsPlan, mdRender, diffRender, diffLines, reviewMessage, openChanges, notesOf, sendNotes, noteHere, renderChangesFor: (j) => window.__kanban.changes(j), linkify, askHtml, qAnswers, qPick, permAnswer, modelVer, famVersions, autoHue, topicKey, parseQuery, matchQuery, flipDeltas, prArrived, prNumOf, qerrText, notifyBar, PAL_ACTIONS, clicks: document.clicks, prMergeable, prFinish, prFinished, prDone, wtHtml, wtNote, wtPost, pendAct, dispatch, pendingToasts, dispatched: (r) => window.__kanban.dispatched(r), startPaneCmd, newState: () => newRun, pendingNewOf: () => pendingNew, panel: () => panelKey, togglePanel, closeDetail, sel: () => sel, setSel: (k) => { sel = k; }, openFor: () => openFor, boardView: () => boardView, setView, VIEWS, cshow, setCardShow, CARD_FIELDS, CHIP_FIELDS, chipOrder, setCardOrder, orderedChips, cardShowOpen, ptys, ptyEnded, kanban: window.__kanban, sentEchoes, panelView: () => panelView, panelPrefSet, ptyUnpark, setFn: (n, f) => { eval(n + \' = f\'); }, bgNote, bgPopOpen, bgStopTasks, bgPopRefresh, win: window, mountPanelTerm, takeoverWhy, KM_DEFS, KM_GROUPS, KM_PRESETS, kmCanon, kmAct, kmBad, kmSet, kmReset, kmResetAll, kmPreset, kmPresetNow, kmLoad, kmParse, kmKey, kmL, kmLabel, kmText, kmOver: () => kmOver, SHORTCUTS, drawHelp, openKeys, keyDraw, kmCapKey, keyCap: () => keyCap, setKeyCap: (v) => { keyCap = v; }, openViewer, viewEdit, viewSave, viewEditable, viewerNow: () => viewer, openRtLog, rtAnswer, openRouted, rtLogRowHtml, startsDraw, startsRowHtml, startsDraft, startsAnswered, startsNotices, laterChip, laterSet, laterOf, laterAt, NEW_LATER, newLaterSync, provisionalCard, detailMetaHtml, draftGet, draftSet, rcDialog};';
   const fn = new Function(...names, body);
   // a key press as the board's own listeners get it, in the order they were added
   const key = (k) => {
@@ -2325,40 +2325,6 @@ try {
       && /if let h = self\.historyAgain\.removeValue\(forKey: key\) \{ self\.readHistory\(agent: agent, session: session, hours: h\) \}/.test(sw));
   }
 } catch (e) { ok('follow (open conversation) — ' + e.stack.split('\n').slice(0, 3).join(' | '), false); }
-// まとめ役 (lib/ui/js/26-route.js): the box, its five seconds and what is put back
-if (api) {
-  try {
-    const page = runPage(), box = () => page.document.querySelector('#rttext'), lines = () => page.document.querySelector('#rtlines').innerHTML;
-    const posted = () => page.fetched.filter((f) => f[0] === 'api/route').map((f) => JSON.parse(f[1].body));
-    const token = () => posted().filter((m) => m.op === 'decide').pop().token;
-    box().value = 'ログイン画面の不具合を直して'; page.rtSubmit();
-    ok('★ まとめ役: Enter takes the words out of the box and asks where they go; they are kept until sent',
-      box().value === '' && posted().length === 1 && posted()[0].op === 'decide' && posted()[0].text === 'ログイン画面の不具合を直して' && /送り先を決めています/.test(lines()) && page.store.routedraft === 'ログイン画面の不具合を直して');
-    page.rtAnswer({ op: 'decide', token: token(), ok: true, key: 'k1', kind: 'new', dir: '/w/lab', model: 'sonnet' });
-    ok('★ まとめ役: it says what will be done, where and in which model, with 取り消す counting down; nothing is sent yet',
-      /新しいセッションを起こします/.test(lines()) && /lab \/ Sonnet/.test(lines()) && /取り消す\(残り5秒\)/.test(lines()) && !posted().some((m) => m.op === 'go'));
-    page.rtCancel([...page.rtItems.values()][0]);
-    ok('★ まとめ役: 取り消す puts the words back in the box and tells the board', box().value === 'ログイン画面の不具合を直して' && posted().some((m) => m.op === 'cancel' && m.key === 'k1') && !posted().some((m) => m.op === 'go') && !/rtline/.test(lines()));
-    box().value = '続きをやって'; page.rtSubmit();
-    page.rtAnswer({ op: 'decide', token: token(), ok: true, key: 'k2', kind: 'reply', title: '<b>題</b>', session: 's', dir: '/w/lab' });
-    ok('まとめ役: a session\'s title is text, not markup', /返信します/.test(lines()) && !/<b>題/.test(lines()));
-    [...page.rtItems.values()][0].at = Date.now() - 1; page.rtCount();
-    ok('★ まとめ役: when the time is up it is sent, once, and can no longer be taken back', posted().filter((m) => m.op === 'go' && m.key === 'k2').length === 1 && /送っています/.test(lines()) && !/rtundo/.test(lines()) && !page.store.routedraft);
-    page.rtCount();
-    page.rtAnswer({ op: 'go', token: token(), ok: true, result: 'sent', kind: 'reply', title: 't', session: 's' });
-    ok('まとめ役: then it says what was done, and 取り消す is gone', /「t」に送りました/.test(lines()) && !/rtundo/.test(lines()));
-    box().value = 'いいよ'; page.rtSubmit();
-    page.rtAnswer({ op: 'decide', token: token(), ok: false, kind: 'approval' });
-    ok('★ まとめ役: an approval is not routed: the words are back and a line says where to answer', box().value === 'いいよ' && /聞いてきたセッションの返事欄/.test(lines()));
-    box().value = '次の依頼'; page.rtSubmit();
-    box().value = '書きかけ';
-    page.rtAnswer({ op: 'decide', token: token(), ok: false, kind: 'error', error: '呼べません' });
-    ok('まとめ役: a failure says why and puts the words back above what was typed since', box().value === '次の依頼\n書きかけ' && /✗ 呼べません/.test(lines()));
-    const again = runPage({ routedraft: '送る前の依頼' });
-    ok('まとめ役: words not sent are back in the box after a reload', again.document.querySelector('#rttext').value === '送る前の依頼');
-  } catch (e) { ok(`まとめ役 — ${e.stack || e.message}`, false); }
-}
-
 console.log(`\n${pass} passed, ${fail} failed`);
 if (require.main === module) process.exit(fail ? 1 : 0);
 module.exports = { pass, fail };

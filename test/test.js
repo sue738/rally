@@ -2719,6 +2719,13 @@ console.log('== route (まとめ役: lib/route.js, rally route / rally ask; test
     ok('★ route: choosing, the checks on the answer, sending and taking back, and the commands (test/route.js)', /route: all passed/.test(out) && !/✗/.test(out));
   } catch (e) { ok(`route — ${String(e.stdout || e.message).split('\n').filter((l) => /✗/.test(l)).join(' | ')}`, false); }
 }
+console.log('== launcher (the box and the corner lines: lib/launcher/; test/launcher.js) ==');
+{
+  try {
+    const out = require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'launcher.js')], { encoding: 'utf8', timeout: 60000 });
+    ok('★ launcher: nothing is picked for you, an IME Enter does not send, what is not sent comes back (test/launcher.js)', /launcher: all passed/.test(out) && !/✗/.test(out));
+  } catch (e) { ok(`launcher — ${String(e.stdout || e.message).split('\n').filter((l) => /✗/.test(l)).join(' | ')}`, false); }
+}
 console.log('== scan cache (lib/scan.js, across three sessions) ==');
 {
   const cdir = path.join(tmp, 'claude-coll');  // kept: a later test (session index) reuses this exact fixture file
@@ -3204,8 +3211,8 @@ console.log('== board server ==');
           && !/session not found in this window/.test(src)
           && !/状態を取得できません: '\+e/.test(Board.PAGE);
       })());
-      // every box that sends carries the queue's limit: the panel's, the new session's, まとめ役's
-      ok('a long message cannot be silently cut by the queue', (Board.PAGE.match(/maxlength="4000"/g) || []).length === 3
+      // every box that sends carries the queue's limit: the panel's, the new session's, a focus panel's
+      ok('a long message cannot be silently cut by the queue', (Board.PAGE.match(/maxlength="4000"/g) || []).length === 2
         && require('../lib/queue.js').add && /MAX_TEXT = 20000/.test(fs.readFileSync(path.join(__dirname, '..', 'lib', 'queue.js'), 'utf8'))
         && require('../lib/relay.js').MAX_TEXT >= 4000 + 1000);
       ok('★ nothing read is not reported as nothing left', /まだ確認したセッションがありません/.test(Board.PAGE)
@@ -3797,7 +3804,7 @@ console.log('== board server ==');
         const src = uiScript() + fs.readFileSync(path.join(__dirname, '..', 'lib', 'ui', 'index.html'), 'utf8');
         const ids = [...new Set([...src.matchAll(/<button[^>]*\bid=\\?"([A-Za-z0-9_-]+)/g)].map((m) => m[1]))];
         const pal = src.slice(src.indexOf('const PAL_ACTIONS=['), src.indexOf('];', src.indexOf('const PAL_ACTIONS=[')));
-        const keyed = { helpbtn: '⌘/ ?', mclose: 'Esc', mclose2: 'Esc', mcopy: 'y', new: 'n ⌘N', termsplit: '⌘D', termtoggle: 't ⌘J', mgoterm: 'T', kall: 'inside that panel' };
+        const keyed = { helpbtn: '⌘/ ?', mclose: 'Esc', mclose2: 'Esc', mcopy: 'y', new: 'n ⌘N', termsplit: '⌘D', termtoggle: 't ⌘J', mgoterm: 'T', kall: 'inside that panel', klaunch: 'inside that panel', klaunchreset: 'inside that panel' };
         const missing = ids.filter((id) => !pal.includes('#' + id) && !keyed[id]);
         ok(`★ keyboard: every button with an id is in the palette or has a key (${ids.length} buttons${missing.length ? '; missing: ' + missing.join(', ') : ''})`, ids.length > 20 && missing.length === 0);
       }

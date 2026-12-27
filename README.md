@@ -143,14 +143,20 @@ what Claude Code itself recorded it cost, once a session on it has ended.
   lanes until then, where one can be started now or cancelled (its words go back to ＋ New's box); one
   the CLI turned down at its time stays there with the CLI's words and is not tried again by itself.
   Rally has to be open at that time: one whose time came while it was closed starts when it is next open.
-- **Write a request and let Rally place it.** The box above the lanes takes one request. One `claude -p --model haiku`
-  call with no tools picks the session it continues (or an earlier one to resume) or starts a new one, choosing a
-  trusted folder and a model: sonnet as a rule, haiku for looking things up and small fixes, opus for design, production
-  changes and reviews. A session's own model is not changed. It is sent 5 seconds later; **Cancel** puts the words back.
-  A short approval (yes, go ahead) is not routed, and nothing is sent to a session waiting for a permission or an
-  answer. **History** lists where each request went.
-  `rally ask --text "…"` does the same from a command, without the wait, and prints JSON (where, which model, the
-  session id); `--dry-run` only says where it would go. It never sends back to the Claude Code session it is run from.
+- **Send a request from any app.** **⌥⇧Space** opens a box in the middle of the screen (the app has to be running;
+  the key is changed under **Settings** in the `?` list). Past sessions that match what you type show below it, found
+  on this Mac, none of them picked.
+  - **Enter** with nothing picked: one `claude -p --model haiku` call with no tools picks the session the request
+    continues (or an earlier one to resume), or starts a new one in a trusted folder: sonnet as a rule, haiku for
+    looking things up and small fixes, opus for design, production changes and reviews. A session's own model is not
+    changed.
+  - **↓ / ↑** pick one of the sessions shown (or click it), and Enter sends it there, with no model call.
+  - The box closes at once. A line at the corner of the screen says where and in which model, and sends 5 seconds later;
+    **Cancel** brings the box back with the words. What is not sent is said there too, and the words stay in the box.
+  - A short approval (yes, go ahead) is not sent, and nothing is sent to a session waiting for a permission or an answer.
+  - ⌘K keeps **the record** of where each request went.
+  - `rally ask --text "…"` does the routing from a command, without the wait, and prints JSON (where, which model, the
+    session id); `--dry-run` only says where it would go. It never sends back to the Claude Code session it is run from.
 - **Follow subagents.** Subagents are nested under their parent: running ones, then the
   finished ones as its results. Click one to read its conversation.
 - **Review what a session changed** (D): every file it wrote or edited, with git's diff.
@@ -205,9 +211,11 @@ on disk.
   released: numbers only, kept at `~/.rally/rates.json` and used when dated later than the build's own.
   `RALLY_NO_UPDATE_CHECK=1` turns both off.
 - Card titles and Leftovers are generated with your own `claude` CLI and count toward your
-  usage (`RALLY_NO_ENRICH=1` turns titles off). So does the request box / `rally ask`: each request sends Claude the
+  usage (`RALLY_NO_ENRICH=1` turns titles off). So does the launcher's Enter with nothing picked / `rally ask`: each such request sends Claude the
   request, the trusted folders' paths, and for up to about 40 sessions their title, folder, first and last message and a
   matching line. Choices are kept in `~/.rally/route.json` (the request's first line only, once it is sent or cancelled).
+  What the launcher searches (each session's title, folder and the start of what you typed) is kept in
+  `~/.rally/launcher.json` on this Mac and sent nowhere.
 
 ## Building from source
 
