@@ -22,7 +22,7 @@ const both=async(of,name)=>{const run=of==='toast'?toast:async js=>eval(js);
 await wait(()=>document.querySelectorAll('section.col .card:not(.skel)').length>0,15000);termOpen(false);
 expect('there is no box above the lanes',!document.querySelector('#route')&&!document.querySelector('#rttext'));
 openPalette();
-expect('⌘K says a request can be written there',inp().placeholder===t('セッション・操作を検索、または依頼を書く'));
+expect('⌘K says a request can be written there',inp().placeholder===t('検索、もしくはまとめ役に依頼を書く'));
 typeIn('gamma');
 let r=rows();out.match=r.slice(0,3);
 expect('the request row is on top, and what was found stays the choice',r.length>1&&r[0].ask&&!r[0].on&&r[1].on);
