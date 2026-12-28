@@ -6,7 +6,7 @@
 #mbody .tbox .prompt textarea,#ntext{flex:1;width:100%;background:transparent;color:var(--fg);border:0;border-radius:0;box-shadow:none;outline:none;padding:0;margin:0;
   font-family:var(--mono);font-size:var(--fs-small);line-height:1.6;caret-color:var(--ok);min-height:20px;resize:none;overflow:auto}
 #mbody .tbox .prompt textarea:focus,#ntext:focus{border:0;box-shadow:none;outline:none}
-#mbody .tbox .prompt textarea::placeholder,#ntext::placeholder{color:color-mix(in srgb,var(--dim) 70%,transparent)}
+#mbody .tbox .prompt textarea::placeholder,#ntext::placeholder{color:var(--dim)}
 .tbox .prompt.grow{flex:1;min-height:0}
 .tbox .prompt.grow textarea{min-height:140px;height:100%;resize:none}
 #mhist.tbox{border-top:0;padding-top:4px}

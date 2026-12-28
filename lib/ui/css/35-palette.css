@@ -6,12 +6,14 @@
 #palette input{flex:1;background:transparent;border:0;outline:none;color:var(--fg);font:inherit;font-size:var(--fs-body)}
 #palette .plist{background:var(--term-bg);border-radius:0 0 10px 10px;border-top:1px solid var(--line);max-height:56vh;overflow:auto;padding:4px;font-family:var(--mono);font-size:var(--fs-small);box-shadow:var(--shadow-hi)}
 #palette .pi{display:flex;align-items:baseline;gap:10px;padding:6px 10px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;flex-shrink:0}
-#palette .pi b{font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:55%}
-#palette .pi .d{color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+#palette .pi b{font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:55%;flex:0 0 auto}
+#palette .pa b,#palette .pr b{max-width:none;flex:0 1 auto;min-width:0}
+#palette .pi .d{color:var(--dim);overflow:hidden;text-overflow:ellipsis;flex:1 1 0;min-width:0}
 #palette .pi .dot{width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--dim) 50%,transparent);flex:none;align-self:center}
 #palette .pi .dot.you{background:var(--warn)}#palette .pi .dot.work{background:var(--ok)}#palette .pi .dot.stale{background:var(--dim)}
 #palette .pi .pk{color:var(--info);flex:none}
-#palette .pa .d{margin-left:auto;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:var(--fs-micro)}
+#palette .pr .d{margin-left:auto;flex:none}
+#palette .pa .d{flex:none;margin-left:auto;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:var(--fs-micro)}
 #palette .pa .d:empty{display:none}
 #palette .pi.on{background:color-mix(in srgb,var(--ok) 14%,transparent)}
 #palette .pi.on b{color:var(--ok)}

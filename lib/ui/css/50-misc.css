@@ -31,7 +31,7 @@ body:not(.hidedone),body.searching{--panelw0:clamp(464px,calc(100vw - var(--youw
 #help h3{font-size:var(--fs-small);color:var(--dim);font-weight:600;margin:0 0 6px;font-family:var(--mono)}
 #help .hrow{display:flex;gap:12px;align-items:baseline;padding:3px 0;font-size:var(--fs-small);color:var(--fg)}
 #help kbd{font-family:var(--mono);font-size:var(--fs-meta);color:var(--ok);min-width:9.5em;flex:none}
-.card.compact{padding:6px 10px 6px 12px}
+.card.compact{padding:6px 12px}
 .card.compact:hover{transform:none}
 .cline{display:flex;align-items:center;gap:6px;min-width:0;font-size:var(--fs-small)}
 .cline .cdot{width:6px;height:6px;border-radius:50%;background:var(--dim);flex:none}
@@ -42,8 +42,8 @@ body:not(.hidedone),body.searching{--panelw0:clamp(464px,calc(100vw - var(--youw
 .card.compact .cact b{color:var(--ok);font-weight:600;flex:none}
 .card.compact .cact .tgt{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
 .card.compact .cact i{font-style:normal;color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));border-radius:3px;padding:0 4px;flex:none}
-.cline .cq{color:var(--info);flex:none;font-size:var(--fs-meta);white-space:nowrap}.cline .cq.bad{color:var(--bad)}
-.cline .kidn{flex:none;font-size:var(--fs-micro)}
+.card .cq{color:var(--info);flex:none;font-size:var(--fs-meta);white-space:nowrap}.card .cq.bad{color:var(--bad)}
+.card .kidn{flex:none;font-size:var(--fs-micro)}
 .card .nest{margin:4px 0 0 4px;border-left:1px solid var(--line);padding-left:6px;display:flex;flex-direction:column;gap:1px}
 .card .nk{display:flex;align-items:center;gap:6px;min-width:0;font-size:var(--fs-meta);padding:1px 4px;border-radius:4px;cursor:pointer}
 .card .nk:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}
@@ -169,7 +169,7 @@ header #jobsbtn.on{color:var(--fg);background:var(--hover)}
 .card .cgoal{flex:none;color:var(--info);font-size:var(--fs-micro);white-space:nowrap;max-width:14em;overflow:hidden;text-overflow:ellipsis}
 .card .cgoal.met{color:var(--dim)}
 .card .cxt{flex:none;color:var(--dim);font-size:var(--fs-micro);white-space:nowrap}
-.card .rcchip{flex:none;min-height:20px;display:inline-flex;align-items:center;font-size:var(--fs-micro);white-space:nowrap;border-radius:3px;padding:0 4px;line-height:1.5;font-family:inherit;background:none;cursor:pointer}
+.card .rcchip{flex:none;min-height:20px;display:inline-flex;align-items:center;font-size:var(--fs-micro);white-space:nowrap;border-radius:999px;padding:0 6px;line-height:1.5;font-family:inherit;background:none;cursor:pointer}
 .card .rcchip.on{color:var(--info);border:1px solid currentColor}
 .card .rcchip.off{color:var(--dim);border:1px dashed currentColor}
 .card .rcchip.lost{color:var(--warn);border:1px dashed currentColor}
@@ -214,3 +214,11 @@ header #jobsbtn.on{color:var(--fg);background:var(--hover)}
 .nrecipes button{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;border-radius:10px;padding:4px 10px}
 .nrecipes .rtrack{width:80px;height:5px}
 .turn .md li.task{list-style:none;margin-left:-1.2em}.turn .md .cb.on{color:var(--ok)}
+/* chips on one line share a height; an unread one-line card shows one dot, not two */
+.card .cun,.card .cctx{min-height:20px;box-sizing:border-box;display:inline-flex;align-items:center}
+.card.compact.unread .ct::before{content:none}
+.card.compact.unread:not(.working) .cdot{background:var(--unread)}
+.yay span{text-wrap:balance}
+.setmenu button .dim{text-wrap:pretty}
+/* 長音・小書き仮名を行頭に置かない */
+body{line-break:strict}

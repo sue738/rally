@@ -1375,7 +1375,7 @@ console.log('== today\'s features, by what they do ==');
     const h = api.jobsHtml({ jobs: [mk(), mk({ label: 'com.sue738.bad', lastExit: 1, said: 'FAIL: y' }), mk({ label: 'com.sue738.off', disabled: true, loaded: false, next: null }), mk({ label: 'com.app.helper', mine: false })] });
     const job = (l) => (h.match(new RegExp('<div class="job[^"]*" data-label="' + l.replace(/\./g, '\\.') + '">[^]*?<\/div><\/div><\/div>')) || [''])[0];
     ok('★ jobs: each shows its schedule, last run, next run and its log\'s last line, with ログ / エラーログ',
-      /最後 1\.0時間前/.test(job('com.sue738.x')) && /次 20分後/.test(job('com.sue738.x')) && /class="jsaid" title="ログの最後の行">\[x\] 完了/.test(job('com.sue738.x')) && /data-p="\/tmp\/x\.log">ログ/.test(job('com.sue738.x')) && /エラーログ/.test(job('com.sue738.x')));
+      /最後 1時間前/.test(job('com.sue738.x')) && /次 20分後/.test(job('com.sue738.x')) && /class="jsaid" title="ログの最後の行">\[x\] 完了/.test(job('com.sue738.x')) && /data-p="\/tmp\/x\.log">ログ/.test(job('com.sue738.x')) && /エラーログ/.test(job('com.sue738.x')));
     ok('★ jobs: a failed one says so in red, its summary counts it', /失敗 \(1\)/.test(job('com.sue738.bad')) && /class="jsaid bad"/.test(job('com.sue738.bad')) && /失敗 1/.test(h));
     ok('★ jobs: yours can be run now, paused or deleted; a paused one resumed or deleted; the app\'s are read-only',
       ['run', 'pause', 'delete'].every((a) => job('com.sue738.x').includes('data-a="' + a + '"')) && !job('com.sue738.x').includes('data-a="resume"')

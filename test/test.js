@@ -3685,7 +3685,7 @@ console.log('== board server ==');
           E.applyCached(cards);
           ok('icon: the card carries it', cards[0].icon === '🧾');
           if (was === undefined) delete process.env.RALLY_BIN_CLAUDE; else process.env.RALLY_BIN_CLAUDE = was;
-          ok('★ icon: drawn ahead of the title, on the card, the lane line and the panel', /function ico\(c\)/.test(Board.PAGE) && /'">'\+ico\(c\)\+esc\(c\.title\|\|short\(c\.project\)\)\+dupTag\(c\)\+'<\/span>'/.test(Board.PAGE) && /<span class="ttl" title="'\+esc\(c\.title\|\|c\.project\|\|''\)\+'">'\+ico\(c\)/.test(Board.PAGE) && /'\+ico\(c\)\+esc\(c\.title\|\|(?:t\()?'\(題名なし\)'\)/.test(Board.PAGE));
+          ok('★ icon: drawn ahead of the title, on the card, the lane line and the panel', /function ico\(c\)/.test(Board.PAGE) && /'">'\+ico\(c\)\+esc\(c\.title\|\|short\(c\.project\)\)\+dupTag\(c\)\+'<\/span>'/.test(Board.PAGE) && /<span class="ttl" title="'\+esc\(c\.title\|\|c\.project\|\|''\)\+'">'\+ico\(c\)/.test(Board.PAGE) && /'\+ico\(c\)\+esc\(c\.title\|\|short\(c\.project\)\)\+\(c\.titleMine/.test(Board.PAGE));
           scratchStore('TITLES');
         }
         {

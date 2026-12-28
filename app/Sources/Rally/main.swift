@@ -207,7 +207,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             UNUserNotificationCenter.current().setNotificationCategories([UNNotificationCategory(identifier: "ak-perm", actions: [allow, deny], intentIdentifiers: [], options: [])])
         }
         loadPage()
-        // the box is ready before its key is first pressed (a selftest makes it only when it asks for it)
+        // the corner's window gives back to ⌘K what was not sent when the app quit (a selftest makes it when it asks)
+        if !selftesting { _ = launcher }
         watchPermDir()
         watchTranscripts()
         if !selftesting { installPermHookShim() }
@@ -1548,7 +1549,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                 if closeOnDone { obj["closeOnDone"] = true }
                 // what it came to, apart from `out`: a long message fills the 300 characters before the session id is reached
                 self.logLine(["ev": "dispatch", "type": type, "waited_ms": waited, "ok": obj["ok"] != nil, "failed": obj["error"] != nil,
-                              "session": (obj["session"] as? String) ?? (obj["short"] as? String) ?? "", "out": String(out.prefix(300))])
+                              "session": (obj["session"] as? String) ?? (obj["short"] as? String) ?? "",
+                              // why it failed, never the words that were sent (they were in the command's own output)
+                              "why": String(((obj["error"] as? String) ?? "").prefix(200))])
                 obj["token"] = token
                 if !card.isEmpty { obj["card"] = card }
                 if let data = try? JSONSerialization.data(withJSONObject: obj), let js = String(data: data, encoding: .utf8) {

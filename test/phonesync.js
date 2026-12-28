@@ -43,6 +43,21 @@ module.exports = (ok) => {
     ok('phone: 完了 stops an idle background session on Remote Control', run({}) && stopped.join() === 'abc');
     ok('phone: …not a terminal\'s, a busy one, one with tasks running, or one not on Remote Control',
       !run({ kind: 'interactive' }) && !run({ status: 'busy' }) && !run({ bg: { n: 1 } }) && !run({ rc: false }) && stopped.length === 1);
+    const jobs = path.join(tmp, 'jobs'), wasJobs = process.env.RALLY_CLAUDE_JOBS;
+    fs.mkdirSync(path.join(jobs, 'abcdef12'), { recursive: true });
+    fs.writeFileSync(path.join(jobs, 'abcdef12', 'state.json'), JSON.stringify({ inFlight: { tasks: 1, kinds: ['session_cron'] } }));
+    process.env.RALLY_CLAUDE_JOBS = jobs;
+    const held = run({ shorts: ['abcdef12'] });
+    if (wasJobs === undefined) delete process.env.RALLY_CLAUDE_JOBS; else process.env.RALLY_CLAUDE_JOBS = wasJobs;
+    ok('phone: …nor one holding a timed wake-up', !held && stopped.length === 1);
+    const Bg = require('../lib/bgtasks.js');
+    const bcard = (over) => ({ column: 'answered', turnEnded: true, background: { n: 1 }, bgTasks: [{ full: 'bash scripts/verify.sh', stale: false }], ...over });
+    const lane = (over) => { const c = bcard(over); Bg.awaiting([c]); return c.column; };
+    ok('lanes: an answered session whose test run still goes is Working', lane({}) === 'working');
+    ok('lanes: …not for a server or a watcher, a stale loop, a question to you, or a set-aside card',
+      lane({ bgTasks: [{ full: 'npm run dev' }] }) === 'answered' && lane({ bgTasks: [{ full: 'python3 -m http.server 8000' }] }) === 'answered'
+      && lane({ bgTasks: [{ full: 'tail -f log.txt' }] }) === 'answered' && lane({ bgTasks: [{ full: 'until x; do sleep 9; done', stale: true }] }) === 'answered'
+      && lane({ column: 'needs-you' }) === 'needs-you' && lane({ column: 'stale' }) === 'stale');
   } finally {
     if (was === undefined) delete process.env.RALLY_DONE; else process.env.RALLY_DONE = was;
     fs.rmSync(tmp, { recursive: true, force: true });
