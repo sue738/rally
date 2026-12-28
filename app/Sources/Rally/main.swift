@@ -90,6 +90,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     var reloadsSinceFinish = 0
     // The board stays running with its window closed, so ⌥⌘K or a relaunch brings it straight back.
     var hotKeyRef: EventHotKeyRef?
+    lazy var launcher = Launcher(app: self)
     var loginItem: NSMenuItem?
     let selftesting = Env.get("SELFTEST") != nil
     /// The selftest stays out of your way: no Dock icon, an invisible window, never brought forward,
@@ -206,6 +207,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             UNUserNotificationCenter.current().setNotificationCategories([UNNotificationCategory(identifier: "ak-perm", actions: [allow, deny], intentIdentifiers: [], options: [])])
         }
         loadPage()
+        // the corner's window gives back to ⌘K what was not sent when the app quit (a selftest makes it when it asks)
+        if !selftesting { _ = launcher }
         watchPermDir()
         watchTranscripts()
         if !selftesting { installPermHookShim() }
@@ -275,16 +278,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         if window.isVisible && NSApp.isActive { NSApp.hide(nil) } else { showBoard() }
     }
 
-    /// ⌥⌘K from anywhere. RegisterEventHotKey is system-wide and needs no
-    /// Accessibility permission (a global NSEvent monitor would).
-    func registerHotKey() {
+    var hotKeyHandling = false
+    @discardableResult
+    func installHotKeyHandler() -> OSStatus {
+        if hotKeyHandling { return noErr }
         var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-        let installed = InstallEventHandler(GetApplicationEventTarget(), { _, _, userData -> OSStatus in
+        let status = InstallEventHandler(GetApplicationEventTarget(), { _, event, userData -> OSStatus in
             guard let userData else { return OSStatus(eventNotHandledErr) }
             let me = Unmanaged<AppDelegate>.fromOpaque(userData).takeUnretainedValue()
+            var pressed = EventHotKeyID()
+            GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil, MemoryLayout<EventHotKeyID>.size, nil, &pressed)
+            let id = pressed.id
             DispatchQueue.main.async { me.toggleBoard() }
             return noErr
         }, 1, &spec, Unmanaged.passUnretained(self).toOpaque(), nil)
+        hotKeyHandling = status == noErr
+        return status
+    }
+
+    /// ⌥⌘K from anywhere. RegisterEventHotKey is system-wide and needs no
+    /// Accessibility permission (a global NSEvent monitor would).
+    func registerHotKey() {
+        let installed = installHotKeyHandler()
         let id = EventHotKeyID(signature: OSType(0x414B_4E42), id: 1) // 'AKNB'
         let registered = RegisterEventHotKey(UInt32(kVK_ANSI_K), UInt32(optionKey | cmdKey), id, GetApplicationEventTarget(), 0, &hotKeyRef)
         // fails with eventHotKeyExistsErr when another app holds ⌥⌘K
@@ -971,6 +986,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             else if (body["cancel"] as? Bool) == true { args.append("--cancel") }
             else { return }
             actQueue.async { self.ack("starts", self.runNode(args)) }
+        case "route":
+            // まとめ役's record (lib/route.js), for its panel on the board
+            slowQueue.async {
+                let (out, _) = self.runNode(["route"])
+                var obj = ((try? JSONSerialization.jsonObject(with: Data(out.utf8))) as? [String: Any]) ?? ["ok": false, "error": String(out.prefix(300))]
+                obj["op"] = "list"
+                if let data = try? JSONSerialization.data(withJSONObject: obj), let js = String(data: data, encoding: .utf8) {
+                    self.call("window.__kanban.routed(\(js))")
+                }
+            }
+        case "launcher":
+            // a request written in ⌘K
+            if let text = body["text"] as? String, !text.isEmpty { launcher.submit(text) }
+        case "selftestlauncher":
+            // selftest/route.js: run a script in one of the launcher's pages, or ask where its windows are
+            guard selftesting, let token = body["token"] as? String else { return }
+            let answer: (Any) -> Void = { v in
+                if let d = try? JSONSerialization.data(withJSONObject: [token, v]), let s = String(data: d, encoding: .utf8) { self.call("window.__stl.apply(null,\(s))") }
+            }
+            if (body["of"] as? String) == "windows" {
+                answer(["toast": launcher.toastShown] as [String: Any])
+            } else {
+                let target: WKWebView = launcher.toastWeb
+                target.evaluateJavaScript((body["js"] as? String) ?? "") { v, err in answer(err == nil ? (v ?? NSNull()) : ["error": String(describing: err!).prefix(300).description]) }
+            }
         case "diagnose":
             // 使い方診断: count the last weeks (lib/diagnose.js); the page opens 新規 with the prompt filled in
             let days = (body["days"] as? Int) ?? 14
@@ -1197,7 +1237,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         case "selftestshot":
             guard selftesting, let dir = Env.get("SELFTEST"), let name = body["name"] as? String,
                   name.range(of: "^[A-Za-z0-9_-]{1,40}$", options: .regularExpression) != nil else { return }
-            Task { @MainActor in await self.snapshot(to: dir + "/" + name + ".png") }
+            let of: WKWebView = (body["of"] as? String) == "toast" ? launcher.toastWeb : web
+            Task { @MainActor in await self.snapshot(to: dir + "/" + name + ".png", of: of) }
         case "selftestsample":
             // selftest/soak.js: one line of <report dir>/samples.jsonl, with the pids selftest.sh's sampler measures
             guard selftesting, let dir = Env.get("SELFTEST"), var s = body["sample"] as? [String: Any] else { return }
@@ -1508,7 +1549,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                 if closeOnDone { obj["closeOnDone"] = true }
                 // what it came to, apart from `out`: a long message fills the 300 characters before the session id is reached
                 self.logLine(["ev": "dispatch", "type": type, "waited_ms": waited, "ok": obj["ok"] != nil, "failed": obj["error"] != nil,
-                              "session": (obj["session"] as? String) ?? (obj["short"] as? String) ?? "", "out": String(out.prefix(300))])
+                              "session": (obj["session"] as? String) ?? (obj["short"] as? String) ?? "",
+                              // why it failed, never the words that were sent (they were in the command's own output)
+                              "why": String(((obj["error"] as? String) ?? "").prefix(200))])
                 obj["token"] = token
                 if !card.isEmpty { obj["card"] = card }
                 if let data = try? JSONSerialization.data(withJSONObject: obj), let js = String(data: data, encoding: .utf8) {

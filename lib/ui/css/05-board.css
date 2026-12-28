@@ -13,7 +13,7 @@ body.searching [data-col="done"]{display:flex}
 .col h2{justify-content:flex-start}.col h2 .n{margin-left:auto}
 .col h2 .n{box-sizing:border-box;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:var(--dim);background:color-mix(in srgb,var(--fg) 8%,transparent);font-size:var(--fs-meta);line-height:1}
 .col .list{padding:0;display:flex;flex-direction:column;gap:8px;flex:1;min-height:40px}
-.col .list:empty::after{content:'—';color:var(--line);font-size:12px;padding:10px 2px}
+.col .list:empty::after{content:'—';color:var(--dim);opacity:.6;font-size:12px;padding:2px 13px}
 .card{background:var(--card);border:1px solid transparent;border-radius:var(--radius);padding:10px 12px;cursor:default;box-shadow:var(--shadow);transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
 .card:hover{box-shadow:var(--shadow-hi);transform:translateY(-1px)}
 .card.sel{outline:2px solid var(--info);outline-offset:1px}
@@ -108,5 +108,5 @@ button.mini:disabled{opacity:.5;cursor:default}
 .card .x{background:none;border:none;color:var(--dim);cursor:pointer;font:inherit}
 .card .row{display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap}.card select,.card input[type=text]{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px;font:inherit;padding:3px 5px;min-width:0}.card input[type=text]{flex:1 1 100%;order:-1}.card .row select{flex:0 0 auto}.card .row .run{margin-left:auto}.card .run{background:var(--card);color:var(--ok);border:1px solid var(--line);border-radius:4px;font:inherit;cursor:pointer;padding:3px 8px}.card .run:disabled{opacity:.5;cursor:default}.card .toast{color:var(--dim);font-size:var(--fs-meta);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.add{margin:8px;background:var(--card);color:var(--fg);border:1px dashed var(--line);border-radius:6px;padding:6px;font:inherit;cursor:pointer}
 
-.col h2 .yorder{margin-left:8px;font:inherit;font-size:var(--fs-micro);font-weight:400;color:var(--dim);background:none;border:1px solid var(--line);border-radius:999px;padding:0 7px;line-height:16px;cursor:pointer;letter-spacing:0}
+.col h2 .yorder{margin-left:8px;font:inherit;font-size:var(--fs-micro);font-weight:400;color:var(--dim);background:none;border:1px solid var(--line);border-radius:999px;padding:0 7px;line-height:18px;cursor:pointer;letter-spacing:0}
 .col h2 .yorder:hover{color:var(--fg);border-color:var(--dim)}

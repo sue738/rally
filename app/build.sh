@@ -66,6 +66,7 @@ fi
 cp -R "$ROOT/bin" "$ROOT/lib" "$ROOT/package.json" "$APP/Contents/Resources/js/"
 # loaded from file://
 node "$ROOT/bin/rally.js" page > "$APP/Contents/Resources/page.html"
+node "$ROOT/bin/rally.js" page --launcher > "$APP/Contents/Resources/toast.html"
 
 cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 

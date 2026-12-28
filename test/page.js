@@ -91,7 +91,7 @@ function runPage(saved = {}) {
   };
   const names = Object.keys(scope);
   // `return` the page's own functions so they can be called from here.
-  const body = src + '\n;return {modelSwitchState, ctxHintKind, newStandard, newPreset, ptyInputBox, ptyInputHas, mdRender, bangCmd, bangMark, sentEchoes, echoRestore, yourOrderSet, laneOrderFrom, laneOrderMove, effortDefault, yourSorted: () => yourSort(live.cards), laneLocalSet, live: () => live, dlgParse, dlgSeen, askHtml, ptyFixKind, toggleNew, syncPanelBtns, openFirstPanel: () => { openedFirst = false; openFirst(); }, histReconcile, thinkState, palItems, unreadReplies, unreadChip, seenBaseline, awayGroups, awayLine, fwdTargets, seenMapRef: () => seenMap, seenARef: () => seenA, echoTyped, unreadFromOf, isUnread, unreadShown, markSeen, unreadCount, unreadAllRead, seenBase: () => seenBase, histAsk, histPut, histFollow, histMoved, histFresh, histAnswered, histCache, histTouch, clock, matchQuery, searchSuggest, flash, copyId, wfHeldOf, wfLocal, wfSend, wfBusy, wfTypeCodexHeld, wfClaimed, moreChips, etaLabel, etaChip, etaSettle, etaTaskChip, prHtml, hist: document.querySelector(\'#mhist\'), body: () => document.querySelector(\'#mbody\'), openDetail, openNew, openPendingAll, pendCounts, wipStart, jobsHtml, whenNext, renderHistory, applyState, render, reasonJa, applyTheme, pendLine, echoSent, sentEchoes, historyHtml, cardSig, thinkState, resumeCell, fuzzy, openPalette, closePalette, arrivals, stuckText, kidsPlan, mdRender, diffRender, diffLines, reviewMessage, openChanges, notesOf, sendNotes, noteHere, renderChangesFor: (j) => window.__kanban.changes(j), linkify, askHtml, qAnswers, qPick, permAnswer, modelVer, famVersions, autoHue, topicKey, parseQuery, matchQuery, flipDeltas, prArrived, prNumOf, qerrText, notifyBar, PAL_ACTIONS, clicks: document.clicks, prMergeable, prFinish, prFinished, prDone, wtHtml, wtNote, wtPost, pendAct, dispatch, pendingToasts, dispatched: (r) => window.__kanban.dispatched(r), startPaneCmd, newState: () => newRun, pendingNewOf: () => pendingNew, panel: () => panelKey, togglePanel, closeDetail, sel: () => sel, setSel: (k) => { sel = k; }, openFor: () => openFor, boardView: () => boardView, setView, VIEWS, cshow, setCardShow, CARD_FIELDS, CHIP_FIELDS, chipOrder, setCardOrder, orderedChips, cardShowOpen, ptys, ptyEnded, kanban: window.__kanban, sentEchoes, panelView: () => panelView, panelPrefSet, ptyUnpark, setFn: (n, f) => { eval(n + \' = f\'); }, bgNote, bgPopOpen, bgStopTasks, bgPopRefresh, win: window, mountPanelTerm, takeoverWhy, KM_DEFS, KM_GROUPS, KM_PRESETS, kmCanon, kmAct, kmBad, kmSet, kmReset, kmResetAll, kmPreset, kmPresetNow, kmLoad, kmParse, kmKey, kmL, kmLabel, kmText, kmOver: () => kmOver, SHORTCUTS, drawHelp, openKeys, keyDraw, kmCapKey, keyCap: () => keyCap, setKeyCap: (v) => { keyCap = v; }, openViewer, viewEdit, viewSave, viewEditable, viewerNow: () => viewer, startsDraw, startsRowHtml, startsDraft, startsAnswered, startsNotices, laterChip, laterSet, laterOf, laterAt, NEW_LATER, newLaterSync, provisionalCard, detailMetaHtml, draftGet, draftSet};';
+  const body = src + '\n;return {modelSwitchState, ctxHintKind, newStandard, newPreset, ptyInputBox, ptyInputHas, mdRender, bangCmd, bangMark, sentEchoes, echoRestore, yourOrderSet, laneOrderFrom, laneOrderMove, effortDefault, yourSorted: () => yourSort(live.cards), laneLocalSet, live: () => live, dlgParse, dlgSeen, askHtml, ptyFixKind, toggleNew, syncPanelBtns, openFirstPanel: () => { openedFirst = false; openFirst(); }, histReconcile, thinkState, palItems, unreadReplies, unreadChip, seenBaseline, awayGroups, awayLine, fwdTargets, seenMapRef: () => seenMap, seenARef: () => seenA, echoTyped, unreadFromOf, isUnread, unreadShown, markSeen, unreadCount, unreadAllRead, seenBase: () => seenBase, histAsk, histPut, histFollow, histMoved, histFresh, histAnswered, histCache, histTouch, clock, matchQuery, searchSuggest, flash, copyId, wfHeldOf, wfLocal, wfSend, wfBusy, wfTypeCodexHeld, wfClaimed, moreChips, etaLabel, etaChip, etaSettle, etaTaskChip, prHtml, hist: document.querySelector(\'#mhist\'), body: () => document.querySelector(\'#mbody\'), openDetail, openNew, openPendingAll, pendCounts, wipStart, jobsHtml, whenNext, renderHistory, applyState, render, reasonJa, applyTheme, pendLine, echoSent, sentEchoes, historyHtml, cardSig, thinkState, resumeCell, fuzzy, openPalette, closePalette, arrivals, stuckText, kidsPlan, mdRender, diffRender, diffLines, reviewMessage, openChanges, notesOf, sendNotes, noteHere, renderChangesFor: (j) => window.__kanban.changes(j), linkify, askHtml, qAnswers, qPick, permAnswer, modelVer, famVersions, autoHue, topicKey, parseQuery, matchQuery, flipDeltas, prArrived, prNumOf, qerrText, notifyBar, PAL_ACTIONS, clicks: document.clicks, prMergeable, prFinish, prFinished, prDone, wtHtml, wtNote, wtPost, pendAct, dispatch, pendingToasts, dispatched: (r) => window.__kanban.dispatched(r), startPaneCmd, newState: () => newRun, pendingNewOf: () => pendingNew, panel: () => panelKey, togglePanel, closeDetail, sel: () => sel, setSel: (k) => { sel = k; }, openFor: () => openFor, boardView: () => boardView, setView, VIEWS, cshow, setCardShow, CARD_FIELDS, CHIP_FIELDS, chipOrder, setCardOrder, orderedChips, cardShowOpen, ptys, ptyEnded, kanban: window.__kanban, sentEchoes, panelView: () => panelView, panelPrefSet, ptyUnpark, setFn: (n, f) => { eval(n + \' = f\'); }, bgNote, bgPopOpen, bgStopTasks, bgPopRefresh, win: window, mountPanelTerm, takeoverWhy, KM_DEFS, KM_GROUPS, KM_PRESETS, kmCanon, kmAct, kmBad, kmSet, kmReset, kmResetAll, kmPreset, kmPresetNow, kmLoad, kmParse, kmKey, kmL, kmLabel, kmText, kmOver: () => kmOver, SHORTCUTS, drawHelp, openKeys, keyDraw, kmCapKey, keyCap: () => keyCap, setKeyCap: (v) => { keyCap = v; }, openViewer, viewEdit, viewSave, viewEditable, viewerNow: () => viewer, openRtLog, rtAnswer, openRouted, rtLogRowHtml, startsDraw, startsRowHtml, startsDraft, startsAnswered, startsNotices, laterChip, laterSet, laterOf, laterAt, NEW_LATER, newLaterSync, provisionalCard, detailMetaHtml, draftGet, draftSet, rcDialog};';
   const fn = new Function(...names, body);
   // a key press as the board's own listeners get it, in the order they were added
   const key = (k) => {
@@ -834,6 +834,8 @@ if (api) {
   try {
     const t = api.qerrText({ queuedFails: 5, queuedError: 'claude が受け付けませんでした: Workspace not trusted. The home directory is trusted one session at a time' });
     ok('★ a held message says in Japanese why it did not go and what to do (home-directory trust)', /ホームフォルダ/.test(t) && /端末で開けば/.test(t) && !/Workspace not trusted/.test(t) && /5回/.test(t));
+    const u = api.qerrText({ queuedFails: 5, queuedUnsure: true, queuedError: 'x' });
+    ok('★ a message that may have arrived is not called unsent, nor given a count of tries', /確かめられませんでした/.test(u) && !/送れませんでした|5回/.test(u));
   } catch (e) { ok(`qerrText — ${e.message}`, false); }
   try {
     api.notifyBar({ status: 'denied' }); api.notifyBar({ status: 'ask' }); api.notifyBar({ status: 'on' });
@@ -865,13 +867,40 @@ console.log('== every button is also a command ==');
   const armed = clickOf('PR: マージして片付け…');
   ok('★ palette: マージして片付け only arms (one press), and an armed one is not pressed again', armed.length === 1 && /palArm\(sel\)\{return \(\)=>\{const b=\$\(sel\);if\(!b\|\|b\.disabled\)return;if\(!b\.classList\.contains\('arm'\)\)b\.click\(\)/.test(uiScript()));
   try {
+    const base = { ...card, agent: 'claude', id: 'rc-1', alive: true, alivePid: 123, aliveKind: 'background' };
+    const on = api.moreChips({ ...base, aliveRc: true }).join('|');
+    const off = api.moreChips({ ...base, aliveRc: false }).join('|');
+    const lost = api.moreChips({ ...base, alive: false, rcLost: true }).join('|');
+    const unknown = api.moreChips({ ...base, aliveRc: null }).join('|');
+    const idle = api.moreChips({ ...base, alive: false }).join('|');
+    const blocked = api.moreChips({ ...base, alive: true, alivePid: null, aliveRc: null }).join('|');
+    const closed = api.moreChips({ ...base, alive: false, column: 'done' }).join('|');
+    const codex = api.moreChips({ ...base, agent: 'codex', aliveRc: false }).join('|');
+    api.setCardShow('rc', false);
+    const hidden = api.moreChips({ ...base, aliveRc: false }).join('|');
+    api.setCardShow('rc', true);
+    ok('★ RC: the card says whether Remote Control is on (RC), offers to turn it on (RC オフ) or bring it back (RC 復帰); says nothing when unknown, for codex, or when the field is off',
+      /rcchip on[^>]*>RC オン</.test(on) && /data-rc="off"/.test(on) && /title="[^"]*切断/.test(on)
+      && /data-rc="on"[^>]*data-k="claude:rc-1"/.test(off) && /RC オフ/.test(off)
+      && /data-rc="resume"/.test(lost) && /RC 復帰/.test(lost)
+      && /data-rc="resume"[^>]*>RC オフ</.test(idle) && /data-rc="resume"/.test(blocked) && !/rcchip/.test(closed)
+      && !/rcchip/.test(unknown) && !/rcchip/.test(codex) && !/rcchip/.test(hidden));
+  } catch (e) { ok(`RC chip — ${e.message}`, false); }
+  try {
+    const fake = (lines) => ({ xt: { rows: 24, buffer: { active: { baseY: 0, length: lines.length, getLine: (i) => ({ translateToString: () => lines[i] }) } } } });
+    const d = api.rcDialog(fake(['Remote Control is active', '', '  Show QR code', '  Copy session link', '❯ Continue', '  Disconnect this session', '', 'Enter to select · Esc to cancel']));
+    const d2 = api.rcDialog(fake(['> /remote-control', '│ ❯ 1. Disconnect this session', '│   2. Continue']));
+    ok('★ RC: the /remote-control dialog is read from the terminal screen: its rows in order, the selected one, and where "Disconnect this session" is; no dialog gives null',
+      d && d.opts.length === 4 && d.sel === 2 && d.dis === 3 && d2 && d2.sel === 0 && d2.dis === 0 && api.rcDialog(fake(['$ ls', 'Continue reading'])) === null);
+  } catch (e) { ok(`RC dialog — ${e.message}`, false); }
+  try {
     const c2 = { ...card, humanTurns: 12, toolCalls: 340, firstT: Date.now() - 3 * 3600000, permMode: 'acceptEdits', alive: true, aliveKind: 'background' };
-    const before = api.moreChips(c2).length;
+    const before = api.moreChips(c2).filter((h) => !/rcchip/.test(h)).length;
     for (const k of ['turns', 'tools', 'age', 'perm', 'where']) api.setCardShow(k, true);
-    const on = api.moreChips(c2).join('|');
+    const on = api.moreChips(c2).filter((h) => !/rcchip/.test(h)).join('|');
     for (const k of ['turns', 'tools', 'age', 'perm', 'where']) api.setCardShow(k, false);
     ok('★ カード項目: five more items (回数, ツール, 経過, 許可のモード, 場所) are off until chosen, then show on the card',
-      before === 0 && /12往復/.test(on) && /ツール 340/.test(on) && /前から/.test(on) && /編集は自動/.test(on) && /裏で実行/.test(on) && api.moreChips(c2).length === 0);
+      before === 0 && /12往復/.test(on) && /ツール 340/.test(on) && /前から/.test(on) && /編集は自動/.test(on) && /裏で実行/.test(on) && api.moreChips(c2).filter((h) => !/rcchip/.test(h)).length === 0);
   } catch (e) { ok(`カード項目 — ${e.message}`, false); }
   try {
     api.copyId({ ...card, id: 'abc-123' });
@@ -879,9 +908,9 @@ console.log('== every button is also a command ==');
   } catch (e) { ok(`コピー通知 — ${e.message}`, false); }
   try {
     const c3 = { ...card, activeMs: 95 * 60000 };
-    const before = api.moreChips(c3).length;
+    const before = api.moreChips(c3).filter((h) => !/rcchip/.test(h)).length;
     api.setCardShow('worked', true);
-    const on = api.moreChips(c3).join('|');
+    const on = api.moreChips(c3).filter((h) => !/rcchip/.test(h)).join('|');
     api.setCardShow('worked', false);
     ok('★ カード項目: 稼働時間 is off until chosen, then shows the time it actually worked', before === 0 && /稼働 1時間35分/.test(on));
   } catch (e) { ok(`カード項目 稼働 — ${e.message}`, false); }
@@ -1346,7 +1375,7 @@ console.log('== today\'s features, by what they do ==');
     const h = api.jobsHtml({ jobs: [mk(), mk({ label: 'com.sue738.bad', lastExit: 1, said: 'FAIL: y' }), mk({ label: 'com.sue738.off', disabled: true, loaded: false, next: null }), mk({ label: 'com.app.helper', mine: false })] });
     const job = (l) => (h.match(new RegExp('<div class="job[^"]*" data-label="' + l.replace(/\./g, '\\.') + '">[^]*?<\/div><\/div><\/div>')) || [''])[0];
     ok('★ jobs: each shows its schedule, last run, next run and its log\'s last line, with ログ / エラーログ',
-      /最後 1\.0時間前/.test(job('com.sue738.x')) && /次 20分後/.test(job('com.sue738.x')) && /class="jsaid" title="ログの最後の行">\[x\] 完了/.test(job('com.sue738.x')) && /data-p="\/tmp\/x\.log">ログ/.test(job('com.sue738.x')) && /エラーログ/.test(job('com.sue738.x')));
+      /最後 1時間前/.test(job('com.sue738.x')) && /次 20分後/.test(job('com.sue738.x')) && /class="jsaid" title="ログの最後の行">\[x\] 完了/.test(job('com.sue738.x')) && /data-p="\/tmp\/x\.log">ログ/.test(job('com.sue738.x')) && /エラーログ/.test(job('com.sue738.x')));
     ok('★ jobs: a failed one says so in red, its summary counts it', /失敗 \(1\)/.test(job('com.sue738.bad')) && /class="jsaid bad"/.test(job('com.sue738.bad')) && /失敗 1/.test(h));
     ok('★ jobs: yours can be run now, paused or deleted; a paused one resumed or deleted; the app\'s are read-only',
       ['run', 'pause', 'delete'].every((a) => job('com.sue738.x').includes('data-a="' + a + '"')) && !job('com.sue738.x').includes('data-a="resume"')

@@ -39,6 +39,11 @@ Usage:
   ${NAME} queue --as claude --session ID [--text "…" | --cancel [--key K] | --now --key K]  hold a message, take it back, or send one held message now
   ${NAME} run … --send-at MS   hold the start until that time (ms since 1970); made by the first refresh after it, while ${NAME} is open
   ${NAME} starts [--cancel --key K | --now --key K]   the starts held for a time: listed, one taken back, or one started now
+  ${NAME} route --text "…" [--to ID]   まとめ役: choose where a request goes (a session, or a new one with a folder and model);
+                                with --to, the session you picked (no model is asked); nothing is sent
+  ${NAME} route [--go --key K | --cancel --key K]   send what was chosen, or take it back; with neither and no --text, the record of choices
+  ${NAME} ask --text "…" [--dry-run] [--from ID]   まとめ役 from a command: choose where it goes and send it at once (JSON: where, which model, the session id);
+                                --dry-run only says; --text - reads stdin. Never sent back to the session it is run from (--from names it when the environment does not)
   ${NAME} wip                  what is still open in the sessions that were read (the ${tr('残作業')} view)
   ${NAME} wip --all [--limit N] [--hours H]   read the half-finished ones that were never read (default 10)
   ${NAME} wip --as claude --session ID   read the tail and cache what is still open (what ${tr('やり残しを調べる')} does)
@@ -116,6 +121,12 @@ function parseArgs(argv) {
     else if (a === '--effort') o.effort = argv[++i];
     else if (a === '--color') o.color = argv[++i];
     else if (a === '--cancel') o.cancel = true;
+    else if (a === '--go') o.go = true;
+    else if (a === '--to') o.to = argv[++i] || '';
+    else if (a === '--cached') o.cached = true;
+    else if (a === '--launcher') o.launcher = true;
+    else if (a === '--dry-run') o.dryRun = true;
+    else if (a === '--from') o.from = argv[++i];
     else if (a === '--park') o.park = true;
     else if (a === '--on') o.on = true;
     else if (a === '--stale') o.staleH = +argv[++i];
@@ -188,6 +199,24 @@ async function nameStartedSession(r, o) {
   } catch (e) { /* the card will get a generated title instead */ }
   // not listed yet: the short id is still the session's (its id begins with it)
   return { id: null, short: shortId };
+}
+
+/** まとめ役's send, to its end: a new session is named as `rally run` names one, and a refusal that came late is read. */
+async function routeGo(Route, key, dirs) {
+  const r = Route.go(key, { dirs });
+  const run = r.run; delete r.run;
+  if (!run) return r;
+  const started = await nameStartedSession(run, { agentName: 'claude', text: run.text });
+  const Dispatch = require('../lib/dispatch.js');
+  const late = !started && run.bg ? Dispatch.outcome(run.log, 400, run.pid, { bg: true }) : null;
+  if (late && late.refused) {
+    const error = tr('{agent} が起動しませんでした: {why}', { agent: 'claude', why: Dispatch.reason('claude', late) });
+    Route.failed(key, error);
+    return { ...r, ok: false, error };
+  }
+  if (started) Object.assign(r, { short: started.short, ...(started.id ? { session: started.id } : {}) });
+  else if (run.bg && !Dispatch.saidStarted(run.log)) r.unconfirmed = true;
+  return r;
 }
 
 function cmdNow(o) {
@@ -490,6 +519,33 @@ async function main() {
       return process.stdout.write(Text.json({ ok: true, starts: Starts.forState() }));
     } catch (e) { process.stdout.write(Text.json({ error: String(e && e.message || e) })); process.exitCode = 1; return; }
   }
+  if (o.command === 'route') {
+    // one shot for the app: まとめ役 (lib/route.js) — choose, send what was chosen, take it back, or the record
+    const Route = require('../lib/route.js');
+    try {
+      if (o.cancel) return process.stdout.write(Text.json(Route.cancel(o.key)));
+      if (o.go) return process.stdout.write(Text.json(await routeGo(Route, o.key, o.dirs)));
+      if (o.text != null) return process.stdout.write(Text.json(o.to != null ? Route.pick(o.text, o.to, { dirs: o.dirs }) : Route.decide(o.text, { dirs: o.dirs })));
+      return process.stdout.write(Text.json({ ok: true, items: Route.list() }));
+    } catch (e) { process.stdout.write(Text.json({ ok: false, error: String(e && e.message || e) })); process.exitCode = 1; return; }
+  }
+  if (o.command === 'ask') {
+    // まとめ役 for a session's Claude (a request given to it from a phone): choose and send at once, say what came of it
+    const Route = require('../lib/route.js');
+    const exclude = Route.callerIds(process.env, o.from);
+    Route.dropSessionEnv(process.env);
+    let out;
+    try {
+      let text = o.text;
+      if (text === '-') { try { text = require('fs').readFileSync(0, 'utf8').normalize('NFC'); } catch (e) { text = ''; } }
+      out = Route.decide(text || '', { dirs: o.dirs, exclude, via: 'ask', dry: !!o.dryRun });
+      if (out.ok && !o.dryRun) { const { key } = out; out = await routeGo(Route, key, o.dirs); }
+    } catch (e) { out = { ok: false, kind: 'error', error: String(e && e.message || e) }; }
+    const { key, busy, delayMs, agent, ...r } = out;
+    process.stdout.write(Text.json({ ...r, ...(o.dryRun ? { dryRun: true } : {}), message: Route.sayResult(r, o.dryRun) }) + '\n');
+    if (!r.ok) process.exitCode = 1;
+    return;
+  }
   if (o.command === 'label') {
     // one shot for the app: name/colour one session, kept in ~/.rally/labels.json
     const Labels = require('../lib/labels.js');
@@ -610,7 +666,7 @@ async function main() {
     }
     return;
   }
-  if (o.command === 'page') return process.stdout.write(Board.PAGE);
+  if (o.command === 'page') return process.stdout.write(o.launcher ? require('../lib/page.js').launcher() : Board.PAGE);
   if (o.command === 'run' || o.command === 'reply') {
     // one shot for the app: start the agent detached, print what happened
     const Dispatch = require('../lib/dispatch.js');

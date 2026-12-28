@@ -14,7 +14,7 @@ main{grid-template-columns:minmax(240px,var(--youw)) repeat(3,minmax(150px,var(-
 .col{min-width:0}
 @media (max-width:1010px){
   main,body.hidedone main{grid-template-columns:minmax(0,1fr)}
-  #hours,#jobsbtn{display:none}
+  #hours{display:none}
 }
 /* between phone and desktop: the panel takes the right side, lanes stack on the left */
 @media (min-width:761px) and (max-width:1010px){

@@ -1,0 +1,33 @@
+/* The launcher's two panels (app/Sources/Rally/Launcher.swift): the box you type in and the lines at the corner.
+   The colours are the board's (lib/ui/css/00-base.css); the windows themselves are clear, so the corners round. */
+:root{--bg:#1f2335;--line:#3b4261;--fg:#c0caf5;--dim:#8991b8;--info:#7aa2f7;--warn:#e0af68;--hover:#292e42;--sel:rgba(122,162,247,.22)}
+body.light{--bg:#fbfbfd;--line:#c6c9da;--fg:#343b58;--dim:#60647a;--info:#2e5fd0;--warn:#7a5a1e;--hover:#eef0f6;--sel:rgba(46,95,208,.13)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0;background:transparent;overflow:hidden}
+body{color:var(--fg);font:13.5px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;-webkit-user-select:none;cursor:default}
+
+#box{background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#q{display:block;width:100%;resize:none;border:0;outline:none;background:transparent;color:var(--fg);caret-color:var(--info);padding:17px 22px;font:inherit;font-size:20px;line-height:28px;max-height:174px;overflow-y:auto}
+#q::placeholder{color:var(--dim);opacity:.75}
+#hits{border-top:1px solid var(--line);padding:6px}
+.hit{display:flex;align-items:baseline;gap:16px;padding:8px 16px;border-radius:8px}
+.hit:hover{background:var(--hover)}
+.hit[aria-selected="true"]{background:var(--sel)}
+.hit b{flex:1;min-width:0;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hit[aria-selected="true"] b{font-weight:700}
+.hit span{flex:none;max-width:45%;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+body.toast #lines{display:flex;flex-direction:column;gap:8px}
+.ln{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 10px 10px 16px;min-height:50px}
+.ln .m{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600;line-height:1.45}
+.ln .m small{display:block;font-weight:400;font-size:12px;color:var(--dim)}
+.ln.bad{border-color:var(--warn)}
+.ln.bad .m{font-weight:500}
+.ln button{flex:none;appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--fg);font:inherit;font-size:12px;padding:5px 10px;font-variant-numeric:tabular-nums}
+.ln button:hover{background:var(--hover)}
+.ln button.x{border-color:transparent;color:var(--dim);font-size:15px;line-height:1;padding:5px 9px}
+.ln button.open{border:0;padding:0;background:none;font:inherit;font-weight:600;text-align:left;flex:1;min-width:0}
+.ln .spin{flex:none;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--info);border-radius:50%;animation:turn .8s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ln .spin{animation:none}}

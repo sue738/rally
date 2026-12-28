@@ -1,0 +1,9 @@
+/* まとめ役's record (26-route.js), in the side panel */
+.rtlog{display:flex;flex-direction:column;gap:6px;min-width:0;overflow-y:auto;font-size:var(--fs-small)}
+.rtrow{display:flex;flex-wrap:wrap;gap:0 8px;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.rtwhen{color:var(--dim);font-size:var(--fs-meta);font-variant-numeric:tabular-nums}
+.rtstate{margin-left:auto;font-size:var(--fs-meta);font-weight:600}
+.rtstate.bad,.rterr{color:var(--bad)}
+.rtreq{flex-basis:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtto{flex-basis:100%;min-width:0;color:var(--dim);font-size:var(--fs-meta);overflow-wrap:anywhere}
+.rterr{flex-basis:100%;font-size:var(--fs-meta);overflow-wrap:anywhere}
