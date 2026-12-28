@@ -1,9 +1,7 @@
-// selftest.sh route: the launcher end to end, through the app, with the fake claude (it answers the choosing with
-// "new, d1, sonnet"). The box is opened as the palette opens it; its pages are driven through the app. Checked: nothing
-// above the lanes; the box without bringing Rally forward; candidates as you type and none picked; Enter with nothing
-// picked chooses, the corner says where and counts down, 取り消す brings the words back; left alone it is sent; a picked
-// session is sent to without the model; a picked one that asked a question and an approval send nothing; the record
-// and the key setting on the board. selftest.sh checks what the fake claude was run with.
+// selftest.sh route: a request for まとめ役 from ⌘K, through the app, with the fake claude (it answers the choosing with
+// "new, d1, sonnet"). Checked: nothing above the lanes; the words as a row in ⌘K, not chosen over a session they match;
+// ⌘Enter chooses, the corner says where and counts down, 取り消す brings ⌘K back with the words; Enter on the row alone
+// sends; an approval sends nothing; the record on the board. selftest.sh checks what the fake claude was run with.
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));const bad=[];const out={};
 const expect=(what,cond)=>{if(!cond)bad.push(what)};
 const calls=new Map();let seq=0;
@@ -11,99 +9,59 @@ window.__stl=(token,v)=>{const f=calls.get(token);if(f){calls.delete(token);f(v)
 const ask=(of,js)=>new Promise(r=>{const token='t'+(++seq);calls.set(token,r);post({type:'selftestlauncher',of,js,token});setTimeout(()=>{if(calls.delete(token))r({error:'no answer'})},8000)});
 const until=async(f,ms=20000)=>{const end=Date.now()+ms;for(;;){const v=await f();if(v)return v;if(Date.now()>end)return v;await sleep(120)}};
 const windows=()=>ask('windows');
-const box=js=>ask('box',js),toast=js=>ask('toast',js);
+const toast=js=>ask('toast',js);
 const lines=()=>toast("[...document.querySelectorAll('.ln')].map(e=>e.textContent).join(' | ')");
-const typeIn=v=>box("(()=>{const q=document.getElementById('q');q.value="+JSON.stringify(v)+";q.selectionEnd=q.value.length;const t0=performance.now();q.dispatchEvent(new Event('input'));return performance.now()-t0})()");
-const press=(k,more)=>box("(()=>{document.getElementById('q').dispatchEvent(new KeyboardEvent('keydown',Object.assign({key:"+JSON.stringify(k)+",bubbles:true,cancelable:true},"+JSON.stringify(more||{})+")));return 1})()");
+const inp=()=>document.querySelector('#palette input');
+const typeIn=v=>{if(!inp())openPalette();inp().value=v;inp().dispatchEvent(new Event('input'))};
+const press=(k,more)=>inp().dispatchEvent(new KeyboardEvent('keydown',Object.assign({key:k,bubbles:true,cancelable:true},more||{})));
+const rows=()=>[...document.querySelectorAll('#palette .pi')].map(e=>({ask:e.classList.contains('pr'),on:e.classList.contains('on'),text:e.textContent}));
 const shot=async(of,name)=>{await sleep(350);post({type:'selftestshot',of,name});await sleep(900)};
-const both=async(of,name)=>{const run=of==='box'?box:toast;
+const both=async(of,name)=>{const run=of==='toast'?toast:async js=>eval(js);
   await run("document.body.classList.add('light'),1");await shot(of,name+'-light');
   await run("document.body.classList.remove('light'),1");await shot(of,name+'-dark')};
 await wait(()=>document.querySelectorAll('section.col .card:not(.skel)').length>0,15000);termOpen(false);
-expect('there is no box above the lanes any more',!document.querySelector('#route')&&!document.querySelector('#rttext'));
-expect('⌘K has both: writing a request and the record',PAL_ACTIONS.some(a=>a.t===t('まとめ役に依頼を書く'))&&PAL_ACTIONS.some(a=>a.t===t('振り分けの記録')));
-const open=async()=>{PAL_ACTIONS.find(a=>a.t===t('まとめ役に依頼を書く')).run();await until(async()=>(await windows()).box,8000);await sleep(300)};
-await open();
-let w=await windows();out.windows=w;
-expect('the box opens, and Rally is not brought forward for it',w.box===true&&w.active===false);
-expect('the box says 何をする？',await box("document.getElementById('q').placeholder")==='何をする？');
-expect('candidates have arrived',await until(async()=>(await box('bxList.length'))>0,30000));
-await both('box','launcher-empty');
-out.typeMs=await typeIn('設定');
-const hits=()=>box("[...document.querySelectorAll('.hit')].map(e=>({text:e.textContent,sel:e.getAttribute('aria-selected')}))");
-let h=await hits();out.hits=h;
-expect('candidates show as you type, with title, folder and when, and none is picked',h.length>0&&h.some(x=>/alpha/.test(x.text)&&/分前|時間前/.test(x.text))&&h.every(x=>x.sel==='false'));
-await typeIn('selftest route 1 ログインと設定の新しい画面を作って');
-await both('box','launcher-typed');
-await press('Enter',{isComposing:true});await sleep(300);
-expect('an Enter that commits an IME conversion does not send',(await windows()).box===true&&(await box("document.getElementById('q').value")).startsWith('selftest route 1'));
-await press('Enter');
-await until(async()=>!(await windows()).box,5000);
-w=await windows();
-expect('Enter closes the box at once, and the corner lines show',w.box===false&&await until(async()=>(await windows()).toast,8000)&&(await windows()).active===false);
+expect('there is no box above the lanes',!document.querySelector('#route')&&!document.querySelector('#rttext'));
+openPalette();
+expect('⌘K says a request can be written there',inp().placeholder===t('セッション・操作を検索、または依頼を書く'));
+typeIn('gamma');
+let r=rows();out.match=r.slice(0,3);
+expect('the request row is on top, and what was found stays the choice',r.length>1&&r[0].ask&&!r[0].on&&r[1].on);
+typeIn('selftest route 1 ログインと設定の新しい画面を作って');
+await both('main','palette-request');
+press('Enter',{isComposing:true});await sleep(300);
+expect('an Enter that commits an IME conversion does not send',!!inp());
+press('Enter',{metaKey:true});
+expect('⌘Enter closes ⌘K at once',!inp());
+expect('the corner lines show',await until(async()=>(await windows()).toast,8000));
 await until(async()=>/Sonnet/.test(await lines()),20000);
 out.waiting=await lines();
 expect('it says where and in which model, with 取り消す counting down',/新規 · alpha \/ Sonnet/.test(out.waiting)&&/取り消す\(残り\d秒\)/.test(out.waiting));
 await both('toast','toast-waiting');
 await toast("document.querySelector('.ln .undo').click(),1");
-await until(async()=>(await windows()).box,8000);await sleep(300);
-expect('取り消す reopens the box with the words, and the line goes',(await box("document.getElementById('q').value"))==='selftest route 1 ログインと設定の新しい画面を作って'&&(await windows()).toast===false);
+await until(()=>inp(),8000);await sleep(300);
+expect('取り消す reopens ⌘K with the words, and the line goes',!!inp()&&inp().value==='selftest route 1 ログインと設定の新しい画面を作って'&&(await windows()).toast===false);
+closePalette();
 await sleep(5500);
-await typeIn('selftest route 2 ログインの不具合を直して');await press('Enter');
+typeIn('selftest route 2 ログインの不具合を直して');
+r=rows();
+expect('with nothing found, the request row is the choice',r.length===1&&r[0].ask&&r[0].on);
+press('Enter');
 await until(async()=>/起こしました/.test(await lines()),40000);
 out.done=await lines();
 expect('left alone, it is sent when the time is up, with nothing left to cancel',/起こしました/.test(out.done)&&!/取り消す/.test(out.done));
 await both('toast','toast-sent');
 await toast("document.querySelector('.ln .x').click(),1");
-// a picked session: gamma answered and waits for nothing
-const pick=async(text,dir)=>{await open();await typeIn(text);for(let i=0;i<6;i++){await press('ArrowDown');const s=await box("(document.querySelector('.hit[aria-selected=\"true\"] span')||{}).textContent||''");if(s.startsWith(dir))return true}return false};
-expect('↓ reaches the gamma session',await pick('selftest route 3 CI の設定も合わせて','gamma'));
-await both('box','launcher-picked');
-await press('Enter');
-await until(async()=>/送りました|預かりました|渡し/.test(await lines()),40000);
-out.picked=await lines();
-expect('a picked session gets it, without the model choosing',/送りました|預かりました/.test(out.picked));
-await shot('toast','toast-picked');
-await toast("[...document.querySelectorAll('.ln .x')].forEach(b=>b.click()),1");
-expect('↓ reaches the beta session',await pick('selftest route 4 直し方は A で','beta'));
-await press('Enter');
-await until(async()=>/返事待ち/.test(await lines()),30000);
-out.refused=await lines();
-expect('a picked session that asked a question gets nothing, and the line says so',/質問の返事待ちなので送っていません/.test(out.refused));
-await both('toast','toast-refused');
-await toast("[...document.querySelectorAll('.ln .x')].forEach(b=>b.click()),1");
-await open();
-expect('… and the words are back in the box',(await box("document.getElementById('q').value")).includes('selftest route 4'));
-await typeIn('いいよ');await press('Enter');
+typeIn('いいよ');press('Enter',{metaKey:true});
 await until(async()=>/返事欄/.test(await lines()),20000);
 expect('an approval is not routed',/聞いてきたセッションの返事欄/.test(await lines()));
 await toast("[...document.querySelectorAll('.ln .x')].forEach(b=>b.click()),1");
-await open();await press('Escape');
-await until(async()=>!(await windows()).box,5000);
-expect('Esc closes the box',(await windows()).box===false);
-// the global key's own handler (the selftest registers no key: it is handed the press's event)
-post({type:'selftesthotkey'});
-expect('the global key opens the box, without bringing Rally forward',await until(async()=>{const w=await windows();return w.box===true&&w.active===false},8000));
-post({type:'selftesthotkey'});
-expect('… and pressed again closes it',await until(async()=>(await windows()).box===false,8000));
-// the record and the key, on the board
+openPalette();
+expect('… and the words are back in ⌘K',inp().value==='いいよ');
+closePalette();
 togglePanel('rtlog',openRtLog);
-await wait(()=>document.querySelectorAll('#mbody .rtlog .rtrow').length>=4,15000).catch(()=>{});
-const rows=[...document.querySelectorAll('#mbody .rtlog .rtrow')].map(e=>e.textContent);out.rows=rows.slice(0,5);
-expect('the record lists them with what became of each',rows.length>=5&&/送らなかった/.test(rows[0])&&/送らなかった/.test(rows[1])&&/送った|預けた/.test(rows[2])&&/送った/.test(rows[3])&&/取り消した/.test(rows[4]));
+await wait(()=>document.querySelectorAll('#mbody .rtlog .rtrow').length>=3,15000).catch(()=>{});
+const rec=[...document.querySelectorAll('#mbody .rtlog .rtrow')].map(e=>e.textContent);out.rows=rec.slice(0,5);
+expect('the record lists them with what became of each',rec.length>=3&&/送らなかった/.test(rec[0])&&/送った/.test(rec[1])&&/取り消した/.test(rec[2]));
 await shot('main','record');
-closeDetail();
-togglePanel('keys',openKeys);
-await wait(()=>document.querySelector('#klaunch'),5000).catch(()=>{});
-const k=()=>(document.querySelector('#klaunch')||{}).textContent;
-expect('the key settings show the launcher\'s key',await until(async()=>k()==='⌥⇧Space',5000));
-const capture=async(init)=>{document.querySelector('#klaunch').click();await sleep(100);document.dispatchEvent(new KeyboardEvent('keydown',Object.assign({bubbles:true,cancelable:true},init)));await sleep(600)};
-await capture({key:'∆',code:'KeyJ',altKey:true,metaKey:true});
-expect('a new key is taken',await until(async()=>k()==='⌥⌘J',5000));
-await capture({key:'J',code:'KeyJ',shiftKey:true});
-expect('a key with only ⇧ is refused, with the reason',/⌘・⌥・⌃/.test(($('#mbody .kmsg')||{}).textContent||'')&&k()==='⌥⌘J');
-document.querySelector('#klaunch').scrollIntoView({block:'center'});await shot('main','keys');
-document.querySelector('#klaunchreset').click();
-expect('and it goes back to ⌥⇧Space',await until(async()=>k()==='⌥⇧Space',5000));
 closeDetail();
 return {ok:bad.length===0,bad,out};

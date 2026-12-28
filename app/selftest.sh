@@ -394,23 +394,19 @@ if sc == "startlater":
     if "selftest startlater 1" in a: ok = False; notes.append("a start that was taken back was made")
     n2 = sum(1 for c in a.split("\x1e") if "selftest startlater 2" in c)
     if n2 != 1: ok = False; notes.append(f"the start made with 今すぐ開始 ran {n2} times, not once")
-# route (the launcher): the request taken back never started; the one left alone started once, as typed, with the model
-# chosen and no permission mode of its own; the picked session was resumed with the words and no choosing; the one that
-# asked a question and the approval got nothing. The model was asked for the two unpicked requests only
+# route (⌘K to まとめ役): the request taken back never started; the one left alone started once, as typed, with the model
+# chosen and no permission mode of its own; the approval got nothing. The model was asked for those two requests only
 if sc == "route":
     a = open(argv).read() if os.path.exists(argv) else ""
     calls = [c.strip("\n").split("\n") for c in a.split("\x1e") if c.strip()]
     asked = [c for c in calls if "[rally-route]" in "\n".join(c)]
     runs = [c for c in calls if "[rally-route]" not in "\n".join(c) and "selftest route" in " ".join(c)]
-    if len(asked) != 2: ok = False; notes.append(f"the model was asked {len(asked)} times, not for the 2 unpicked requests")
+    if len(asked) != 2: ok = False; notes.append(f"the model was asked {len(asked)} times, not for the 2 requests")
     if any("selftest route 1" in " ".join(c) for c in runs): ok = False; notes.append("a request that was taken back was started")
     mine = [c for c in runs if "selftest route 2" in " ".join(c)]
     if len(mine) != 1: ok = False; notes.append(f"the request left alone started {len(mine)} times, not once")
     # (the fake logs the folder it ran in after the arguments)
     elif mine[0][:5] != ["--bg", "--model", "sonnet", "--", "selftest route 2 ログインの不具合を直して"] or len(mine[0]) != 6 or not mine[0][5].endswith("/work/alpha"): ok = False; notes.append("started with " + " ".join(mine[0]))
-    picked = [c for c in runs if "selftest route 3" in " ".join(c)]
-    if len(picked) != 1 or "--resume" not in picked[0] or "selftest route 3 CI の設定も合わせて" not in picked[0]: ok = False; notes.append("the picked session: " + " / ".join(" ".join(c[:6]) for c in picked))
-    if any("selftest route 4" in " ".join(c) for c in runs): ok = False; notes.append("a session that asked a question was sent to")
 allow_skip = os.environ.get("SELFTEST_ALLOW_SKIP") == "1"
 if skips:
     notes.append("SKIPPED: " + " / ".join(skips) + ("" if allow_skip else " (a failure; SELFTEST_ALLOW_SKIP=1 passes it)"))

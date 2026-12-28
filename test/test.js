@@ -2719,11 +2719,11 @@ console.log('== route (まとめ役: lib/route.js, rally route / rally ask; test
     ok('★ route: choosing, the checks on the answer, sending and taking back, and the commands (test/route.js)', /route: all passed/.test(out) && !/✗/.test(out));
   } catch (e) { ok(`route — ${String(e.stdout || e.message).split('\n').filter((l) => /✗/.test(l)).join(' | ')}`, false); }
 }
-console.log('== launcher (the box and the corner lines: lib/launcher/; test/launcher.js) ==');
+console.log('== launcher (the corner lines: lib/launcher/; test/launcher.js) ==');
 {
   try {
     const out = require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'launcher.js')], { encoding: 'utf8', timeout: 60000 });
-    ok('★ launcher: nothing is picked for you, an IME Enter does not send, what is not sent comes back (test/launcher.js)', /launcher: all passed/.test(out) && !/✗/.test(out));
+    ok('★ launcher: a request is shown, counted down, sent or given back (test/launcher.js)', /launcher: all passed/.test(out) && !/✗/.test(out));
   } catch (e) { ok(`launcher — ${String(e.stdout || e.message).split('\n').filter((l) => /✗/.test(l)).join(' | ')}`, false); }
 }
 console.log('== scan cache (lib/scan.js, across three sessions) ==');

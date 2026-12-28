@@ -193,28 +193,6 @@ const pick = (o) => ({ gather: () => material, ask: () => JSON.stringify(o) });
   ok('★ pick: an approval, a session waiting for an answer, a command and a session that is not there are refused', yes.kind === 'approval' && w.kind === 'waiting' && w.waiting === 'permission' && q.waiting === 'question' && cmd.kind === 'command' && sub.kind === 'error' && gone.kind === 'error' && [yes, w, q, cmd, sub, gone].every((r) => !r.ok && !r.key));
 }
 
-// ---- what the launcher searches
-{
-  const Recall = require('../lib/recall.js');
-  const l = (o) => JSON.stringify(o);
-  const u = (content, o = {}) => l({ type: 'user', message: { role: 'user', content }, ...o });
-  ok('recall: only what you typed is kept (no tool results, subagents, reminders, Rally\'s own line)',
-    Recall.typed(u('直して')) === '直して' && Recall.typed(u([{ type: 'tool_result', content: 'x' }])) === '' && Recall.typed(u('x', { isSidechain: true })) === ''
-    && Recall.typed(u('<system-reminder>y</system-reminder>続き')) === '続き' && Recall.typed(u('[Rally] 本人\n\n中身')) === '中身' && Recall.typed(l({ type: 'assistant', message: { content: 'z' } })) === '');
-  const f = path.join(tmp, 'typed.jsonl');
-  fs.writeFileSync(f, u('最初の依頼') + '\n' + u('次の依頼') + '\n{"type":"user","message":{"content":"書きかけ');
-  const a = Recall.saidIn(f, fs.statSync(f).size, null);
-  fs.appendFileSync(f, '"}}\n' + u('最後の依頼') + '\n');
-  const b = Recall.saidIn(f, fs.statSync(f).size, a);
-  ok('★ recall: a transcript is read on from where it was left, a half-written line waiting for its end', a.first === '最初の依頼' && a.said.trim() === '次の依頼' && b.said.includes('書きかけ') && b.said.includes('最後の依頼') && b.said.split('次の依頼').length === 2);
-  const cards = [card(1, { title: '一つ目' }), card(2, { title: '' }), card(3, { subagent: true })];
-  const none = Recall.build({ cards, fileOf: () => f, budgetMs: 0 });
-  const full = Recall.build({ cards, fileOf: () => f });
-  ok('★ recall: one entry per session of yours, newest first; what the time did not reach is listed by title and read next time',
-    none.pending === 2 && none.items.length === 2 && none.items[0].said === '' && full.pending === 0 && full.items[0].title === '一つ目' && full.items[1].title === '最初の依頼' && full.items[0].said.includes('最後の依頼')
-    && Recall.cached().items.length === 2 && (fs.statSync(Recall.itemsPath()).mode & 0o77) === 0);
-}
-
 // ---- the commands, with the stand-in claude
 const rally = path.join(__dirname, '..', 'bin', 'rally.js');
 const run = (args, env = {}, input) => {
@@ -267,10 +245,8 @@ const sid = '22222222-2222-4222-8222-222222222222';
 
 {
   clearArgv();
-  const ix = run(['route', '--index']), cached = run(['route', '--index', '--cached']);
   const pk = run(['route', '--text', 'ログアウトも足して', '--to', sid]);
-  ok('★ rally route --index / --to: the entries the launcher searches, and a picked session, with no model call',
-    ix.j.ok && ix.j.items.some((i) => i.id === sid && i.said.includes('ログイン画面を作って')) && cached.j.items.length === ix.j.items.length && pk.j.ok && pk.j.session === sid && !argv().includes('CHOOSE'));
+  ok('★ rally route --to: a picked session, with no model call', pk.j.ok && pk.j.session === sid && !argv().includes('CHOOSE'));
   run(['route', '--cancel', '--key', pk.j.key]);
 }
 

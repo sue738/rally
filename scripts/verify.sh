@@ -83,7 +83,7 @@ for_file() {
     lib/ui/index.html)   echo "view layout controls covered";;
     lib/lanehours.js|lib/live.js|lib/board/state.js) echo "laneauto view detail send whenfree";;
     lib/route.js|lib/waiting.js) echo "route whenfree";;
-    lib/launcher/*|lib/recall.js) echo "route";;
+    lib/launcher/*) echo "route";;
     lib/*)               echo "view detail send whenfree";;
     *)                   echo DEFAULT;;
   esac

@@ -41,7 +41,6 @@ Usage:
   ${NAME} starts [--cancel --key K | --now --key K]   the starts held for a time: listed, one taken back, or one started now
   ${NAME} route --text "…" [--to ID]   まとめ役: choose where a request goes (a session, or a new one with a folder and model);
                                 with --to, the session you picked (no model is asked); nothing is sent
-  ${NAME} route --index [--cached]   what the launcher searches: one entry per session of the month (--cached: as last built)
   ${NAME} route [--go --key K | --cancel --key K]   send what was chosen, or take it back; with neither and no --text, the record of choices
   ${NAME} ask --text "…" [--dry-run] [--from ID]   まとめ役 from a command: choose where it goes and send it at once (JSON: where, which model, the session id);
                                 --dry-run only says; --text - reads stdin. Never sent back to the session it is run from (--from names it when the environment does not)
@@ -124,9 +123,8 @@ function parseArgs(argv) {
     else if (a === '--cancel') o.cancel = true;
     else if (a === '--go') o.go = true;
     else if (a === '--to') o.to = argv[++i] || '';
-    else if (a === '--index') o.index = true;
     else if (a === '--cached') o.cached = true;
-    else if (a === '--launcher') o.launcher = argv[++i] === 'toast' ? 'toast' : 'box';
+    else if (a === '--launcher') o.launcher = true;
     else if (a === '--dry-run') o.dryRun = true;
     else if (a === '--from') o.from = argv[++i];
     else if (a === '--park') o.park = true;
@@ -527,7 +525,6 @@ async function main() {
     try {
       if (o.cancel) return process.stdout.write(Text.json(Route.cancel(o.key)));
       if (o.go) return process.stdout.write(Text.json(await routeGo(Route, o.key, o.dirs)));
-      if (o.index) { const Recall = require('../lib/recall.js'); return process.stdout.write(Text.json({ ok: true, ...(o.cached ? Recall.cached() : Recall.build({ dirs: o.dirs })) })); }
       if (o.text != null) return process.stdout.write(Text.json(o.to != null ? Route.pick(o.text, o.to, { dirs: o.dirs }) : Route.decide(o.text, { dirs: o.dirs })));
       return process.stdout.write(Text.json({ ok: true, items: Route.list() }));
     } catch (e) { process.stdout.write(Text.json({ ok: false, error: String(e && e.message || e) })); process.exitCode = 1; return; }
@@ -669,7 +666,7 @@ async function main() {
     }
     return;
   }
-  if (o.command === 'page') return process.stdout.write(o.launcher ? require('../lib/page.js').launcher(o.launcher) : Board.PAGE);
+  if (o.command === 'page') return process.stdout.write(o.launcher ? require('../lib/page.js').launcher() : Board.PAGE);
   if (o.command === 'run' || o.command === 'reply') {
     // one shot for the app: start the agent detached, print what happened
     const Dispatch = require('../lib/dispatch.js');

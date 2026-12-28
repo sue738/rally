@@ -90,8 +90,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     var reloadsSinceFinish = 0
     // The board stays running with its window closed, so ⌥⌘K or a relaunch brings it straight back.
     var hotKeyRef: EventHotKeyRef?
-    var launcherHotKey: EventHotKeyRef?
-    var launcherKey = LauncherKey.saved
     lazy var launcher = Launcher(app: self)
     var loginItem: NSMenuItem?
     let selftesting = Env.get("SELFTEST") != nil
@@ -210,7 +208,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         }
         loadPage()
         // the box is ready before its key is first pressed (a selftest makes it only when it asks for it)
-        if !selftesting { launcher.refresh(cachedFirst: true) }
         watchPermDir()
         watchTranscripts()
         if !selftesting { installPermHookShim() }
@@ -281,7 +278,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     var hotKeyHandling = false
-    /// One handler for both keys: ⌥⌘K shows the board (id 1), the launcher's opens or closes its box (id 2).
     @discardableResult
     func installHotKeyHandler() -> OSStatus {
         if hotKeyHandling { return noErr }
@@ -292,23 +288,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             var pressed = EventHotKeyID()
             GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil, MemoryLayout<EventHotKeyID>.size, nil, &pressed)
             let id = pressed.id
-            DispatchQueue.main.async { if id == 2 { me.launcher.toggle() } else { me.toggleBoard() } }
+            DispatchQueue.main.async { me.toggleBoard() }
             return noErr
         }, 1, &spec, Unmanaged.passUnretained(self).toOpaque(), nil)
         hotKeyHandling = status == noErr
         return status
-    }
-
-    /// The selftest registers no key of yours: it hands the handler the event a press of the launcher's would.
-    func selftestPressLauncherKey() {
-        installHotKeyHandler()
-        var ev: EventRef?
-        CreateEvent(nil, OSType(kEventClassKeyboard), UInt32(kEventHotKeyPressed), 0, EventAttributes(kEventAttributeNone), &ev)
-        guard let ev else { return }
-        var id = EventHotKeyID(signature: OSType(0x414B_4E42), id: 2)
-        SetEventParameter(ev, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), MemoryLayout<EventHotKeyID>.size, &id)
-        SendEventToEventTarget(ev, GetApplicationEventTarget())
-        ReleaseEvent(ev)
     }
 
     /// ⌥⌘K from anywhere. RegisterEventHotKey is system-wide and needs no
@@ -321,7 +305,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         if installed != noErr || registered != noErr {
             logLine(["ev": "hotkey-failed", "install": Int(installed), "register": Int(registered)])
         }
-        registerLauncherKey(launcherKey)
     }
 
     // MARK: start at login
@@ -1013,13 +996,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                 }
             }
         case "launcher":
-            // the palette's way to the same box the global key opens
-            launcher.show()
-        case "selftesthotkey":
-            guard selftesting else { return }
-            selftestPressLauncherKey()
-        case "launcherkey":
-            setLauncherKey(body)
+            // a request written in ⌘K
+            if let text = body["text"] as? String, !text.isEmpty { launcher.submit(text) }
         case "selftestlauncher":
             // selftest/route.js: run a script in one of the launcher's pages, or ask where its windows are
             guard selftesting, let token = body["token"] as? String else { return }
@@ -1027,9 +1005,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                 if let d = try? JSONSerialization.data(withJSONObject: [token, v]), let s = String(data: d, encoding: .utf8) { self.call("window.__stl.apply(null,\(s))") }
             }
             if (body["of"] as? String) == "windows" {
-                answer(["box": launcher.boxShown, "toast": launcher.toastShown, "active": NSApp.isActive] as [String: Any])
+                answer(["toast": launcher.toastShown] as [String: Any])
             } else {
-                let target: WKWebView = (body["of"] as? String) == "toast" ? launcher.toastWeb : launcher.boxWeb
+                let target: WKWebView = launcher.toastWeb
                 target.evaluateJavaScript((body["js"] as? String) ?? "") { v, err in answer(err == nil ? (v ?? NSNull()) : ["error": String(describing: err!).prefix(300).description]) }
             }
         case "diagnose":
@@ -1258,7 +1236,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         case "selftestshot":
             guard selftesting, let dir = Env.get("SELFTEST"), let name = body["name"] as? String,
                   name.range(of: "^[A-Za-z0-9_-]{1,40}$", options: .regularExpression) != nil else { return }
-            let of: WKWebView = (body["of"] as? String) == "box" ? launcher.boxWeb : (body["of"] as? String) == "toast" ? launcher.toastWeb : web
+            let of: WKWebView = (body["of"] as? String) == "toast" ? launcher.toastWeb : web
             Task { @MainActor in await self.snapshot(to: dir + "/" + name + ".png", of: of) }
         case "selftestsample":
             // selftest/soak.js: one line of <report dir>/samples.jsonl, with the pids selftest.sh's sampler measures
