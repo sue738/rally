@@ -49,6 +49,8 @@ Usage:
   ${NAME} wip --as claude --session ID   read the tail and cache what is still open (what ${tr('やり残しを調べる')} does)
   ${NAME} autoallow [--on | --off]   自動承認: allow at once what auto mode still asks you (auto-mode sessions only; questions and plans still wait; logged)
   ${NAME} lanehours [--on|--off] [--stale H --done H]   automatic lane moves (off by default); with neither, what is set
+  ${NAME} resourceguard [--on|--off] [--sensitivity soft|normal|hard] [--keepawake|--no-keepawake]
+                                hold new starts back when the Mac is hot, busy or low on memory (off by default); with neither, what is set
   ${NAME} bgtasks [--stop JSON | --on | --off]   stop background tasks of live sessions (each re-checked first), or turn the automatic stop of stale wait loops on / off
   ${NAME} done --as claude --session ID [--memory]  close a session (--memory: ask it to save what it learned)
 
@@ -132,6 +134,9 @@ function parseArgs(argv) {
     else if (a === '--stale') o.staleH = +argv[++i];
     else if (a === '--done') o.doneH = +argv[++i];
     else if (a === '--off') o.off = true;
+    else if (a === '--sensitivity') o.sensitivity = argv[++i];
+    else if (a === '--keepawake') o.keepAwake = true;
+    else if (a === '--no-keepawake') o.keepAwake = false;
     else if (a === '--retry') o.retry = true;
     else if (a === '--edit') o.edit = true;
     else if (a === '--off') o.off = true;
@@ -401,6 +406,19 @@ async function main() {
       return process.stdout.write(Text.json(r));
     }
     return process.stdout.write(Text.json(L.read()));
+  }
+  if (o.command === 'resourceguard') {
+    // hold new (session-less) starts back when the Mac is thermally throttled, its CPUs are
+    // busy, or memory is tight (lib/resourceguard.js); off by default. With neither, what is set
+    const R = require('../lib/resourceguard.js');
+    if (o.on || o.off || o.sensitivity != null || o.keepAwake != null) {
+      if (o.on && o.off) { process.exitCode = 2; return process.stdout.write(Text.json({ ok: false, error: '--on and --off cannot be combined' })); }
+      const cur = R.read();
+      const r = R.write({ enabled: o.off ? false : (o.on ? true : cur.enabled), sensitivity: o.sensitivity, keepAwake: o.keepAwake });
+      if (!r.ok) process.exitCode = 2;
+      return process.stdout.write(Text.json(r));
+    }
+    return process.stdout.write(Text.json({ ...R.read(), level: R.level() }));
   }
   if (o.command === 'bgtasks') {
     // one shot for the app: 裏で実行中's list; --stop re-checks each first (same parent, same command line)
