@@ -50,14 +50,16 @@ module.exports = (ok) => {
     const held = run({ shorts: ['abcdef12'] });
     if (wasJobs === undefined) delete process.env.RALLY_CLAUDE_JOBS; else process.env.RALLY_CLAUDE_JOBS = wasJobs;
     ok('phone: …nor one holding a timed wake-up', !held && stopped.length === 1);
+    // Working is for the model (or a subagent) at work: a command left running after the answer only shows on the card
     const Bg = require('../lib/bgtasks.js');
-    const bcard = (over) => ({ column: 'answered', turnEnded: true, background: { n: 1 }, bgTasks: [{ full: 'bash scripts/verify.sh', stale: false }], ...over });
-    const lane = (over) => { const c = bcard(over); Bg.awaiting([c]); return c.column; };
-    ok('lanes: an answered session whose test run still goes is Working', lane({}) === 'working');
-    ok('lanes: …not for a server or a watcher, a stale loop, a question to you, or a set-aside card',
-      lane({ bgTasks: [{ full: 'npm run dev' }] }) === 'answered' && lane({ bgTasks: [{ full: 'python3 -m http.server 8000' }] }) === 'answered'
-      && lane({ bgTasks: [{ full: 'tail -f log.txt' }] }) === 'answered' && lane({ bgTasks: [{ full: 'until x; do sleep 9; done', stale: true }] }) === 'answered'
-      && lane({ column: 'needs-you' }) === 'needs-you' && lane({ column: 'stale' }) === 'stale');
+    const wrap = (cmd) => `/bin/bash -c source /x/shell-snapshots/snapshot-bash-1.sh && eval '${cmd}' < /dev/null`;
+    const left = ['bash scripts/verify.sh', './bin-sb-base', 'java -jar cloud-firestore-emulator.jar'].map((cmd) => {
+      const c = { id: 'w', agent: 'claude', alive: true, alivePid: 10, turnEnded: true, column: 'answered' };
+      Bg.apply([c], { fanShells: () => null, io: { ps: [{ pid: 11, ppid: 10, pgid: 11, etimeS: 60, command: wrap(cmd) }], outputs: () => new Map([[11, '/t/tasks/b1.output']]), mtime: () => Date.now() } });
+      return c;
+    });
+    ok('★ lanes: an answered session whose command still runs (a test run, a server, an emulator) stays Your Turn and says what runs',
+      left.every((c) => c.column === 'answered' && c.background && c.background.n === 1));
   } finally {
     if (was === undefined) delete process.env.RALLY_DONE; else process.env.RALLY_DONE = was;
     fs.rmSync(tmp, { recursive: true, force: true });
