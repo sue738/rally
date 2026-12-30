@@ -1220,7 +1220,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                 self.call("window.__kanban.laneHours&&window.__kanban.laneHours(\((try? JSONSerialization.jsonObject(with: Data(out.utf8))) != nil ? out : "{}"))")
             }
         case "resourceguard":
-            // ⚙ → 資源の様子を見て (lib/resourceguard.js): hold new starts back when hot/busy/low on memory, and
+            // ⚙ → 新規起動を待たせる (lib/resourceguard.js): hold new starts back when hot/busy/low on memory, and
             // whether to hold the Mac awake while something is working (lib/keepawake.js); the page reloads on the answer
             let enabled = (body["enabled"] as? Bool) == true
             let sensitivity = (body["sensitivity"] as? String) ?? "normal"
